@@ -88,6 +88,15 @@ class Settings(BaseSettings):
     # by default while yaml can still force it on in dev.
     auth_cookie_secure: bool = False
 
+    # Optional user assertions from a companion MCP server (services/mcp_assertion.py):
+    # `{kid: base64url Ed25519 public key}`; empty = the X-Launchpad-Assertion header
+    # is ignored. Multiple keys may be listed at once during rotation. `idps` are the
+    # console identity providers whose subjects an assertion may name.
+    mcp_assertion_keys: dict[str, str] = {}
+    mcp_assertion_issuer: str = "launchpad-mcp"
+    mcp_assertion_audience: str = "launchpad-via-mcp"
+    mcp_assertion_idps: list[str] = []
+
     # An unauthenticated console refuses non-loopback callers (T1). This is the
     # explicit "I accept an open console on a reachable interface" override; the
     # hermetic test suite sets it because it runs without a password on purpose.

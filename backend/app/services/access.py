@@ -27,7 +27,7 @@ The one place project access is decided:
 import threading
 import time
 from collections import OrderedDict
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Any
 
 from fastapi import Request
@@ -35,6 +35,7 @@ from sqlalchemy import bindparam, text
 from sqlalchemy.orm import Session
 
 from app.core.errors import AppError, NotFoundError
+from app.services.mcp_assertion import MCP_FORBIDDEN
 from app.services.users import (
     AGENT_PERMISSIONS,
     PLATFORM_ROLES,
@@ -589,6 +590,14 @@ def resolve_project(db: Session, identity: Any, workspace_id: str, requested: st
         )
     if method not in READ_METHODS and scope.status != "active":
         raise AppError("project.archived", f"project '{pid}' is archived", status_code=409)
+    if getattr(identity, "via_mcp", False):
+        # a request the MCP server signed never holds the human-decision keys, whatever
+        # the person holds in a browser (services/mcp_assertion.py)
+        scope = replace(
+            scope,
+            permissions=frozenset(scope.permissions) - MCP_FORBIDDEN,
+            bypass=False,
+        )
     return scope
 
 
