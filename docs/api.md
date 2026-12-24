@@ -1953,6 +1953,14 @@ or `502 coding.restore_failed` when the repo's snapshot could not be restored.
 it. Neither surface touches AWS. See
 [architecture.md](architecture.md#console-authentication-and-accounts).
 
+**MCP user assertions (optional).** Console `/api/*` routes optionally accept a
+per-request Ed25519 JWT in `X-Launchpad-Assertion` (`typ: launchpad-mcp+jwt`,
+`alg: EdDSA`, lifetime `<= 60 s`, one-time `jti`) when `mcp_assertion_keys` and
+`mcp_assertion_idps` are configured. The header is ignored when unconfigured, cannot
+be combined with a `launchpad_session` cookie, refuses `admin`/`steward` accounts
+(`401`), strips human-decision permissions (`MCP_FORBIDDEN`), and returns `403
+auth.mcp_console_only` on console-only routes.
+
 | Method | Path | Auth | Result |
 |---|---|---|---|
 | `GET` | `/api/auth/status` | open | `{auth_required, authenticated, registration_enabled, registration_requires_approval, username, role, email, account_expires_at, permissions, builtin, version: {sha}}` (`version.sha`: the running console commit, so an open tab notices an online update) — identity fields are null (`permissions`: `[]`) until authenticated |

@@ -4619,6 +4619,17 @@ by a single app-level dependency:
 - `tests/test_route_policy.py` enumerates the live routes and fails on drift in
   either direction, which is what keeps the table honest rather than decorative.
 
+**Optional MCP user assertions (`X-Launchpad-Assertion`).** When `mcp_assertion_keys`
+(`{kid: base64url Ed25519 public key}`) and `mcp_assertion_idps` are configured
+(`app/services/mcp_assertion.py`), a companion MCP server may sign a per-request,
+short-lived (`<= 60 s`), one-time (`jti`) EdDSA JWT (`typ: launchpad-mcp+jwt`) naming
+an SSO user by `(idp, sub)`. Requests must not mix an assertion with a browser session
+cookie. Resolved identities are always narrowed compared to browser sessions: platform
+administrators and stewards are refused (`401`), human-decision permissions
+(`MCP_FORBIDDEN`) are stripped from both account and project scopes, and console-only
+routes (admin, hub-global project management, and `MCP_FORBIDDEN` keys) answer `403
+auth.mcp_console_only`. When `mcp_assertion_keys` is empty, the header is ignored.
+
 The classification principle (as amended 2026-08-11): **admin is user management
 only** (`/api/users*`); **every other console surface is member-reachable** —
 registry writes, knowledge bases, governance, evaluation datasets/evaluators,
