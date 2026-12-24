@@ -36,9 +36,9 @@ from app.core.config import Settings, get_settings
 from app.core.db import DEFAULT_WORKSPACE_ID, SessionLocal
 from app.core.errors import AppError, envelope
 from app.models.ledger import User
-from app.services import admin_credential, auth_throttle
+from app.services import admin_credential, auth_throttle, mcp_assertion
 from app.services import users as users_service
-from app.services.audit import record_audit_event
+from app.services.audit import OUTCOME_REFUSED, record_audit_event
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
 
@@ -109,6 +109,10 @@ class Identity:
     # "sso" for an account that signs in through a console identity provider (sso
     # §2.2): no local password, so the top bar hides "change password"
     account_source: str = "local"
+    # a request a companion MCP server signed for this person
+    # (services/mcp_assertion.py): never holds the human-decision keys
+    via_mcp: bool = False
+    actor: dict[str, str] | None = None
 
     @property
     def is_admin(self) -> bool:
@@ -121,6 +125,8 @@ class Identity:
         return self.role == ROLE_OPERATOR
 
     def can(self, permission: str) -> bool:
+        if self.via_mcp and permission in mcp_assertion.MCP_FORBIDDEN:
+            return False
         return self.is_admin or permission in self.permissions
 
 
@@ -278,6 +284,11 @@ def resolve_identity(
     stamp); registered accounts one `users` read.
     """
     current = settings or get_settings()
+    assertion = request.headers.get(mcp_assertion.HEADER)
+    if assertion is not None and mcp_assertion.enabled(current):
+        if request.cookies.get(COOKIE_NAME):
+            return None  # one credential per request: never mix a browser session in
+        return _assertion_identity(assertion, current, db)
     decoded = _decode(request.cookies.get(COOKIE_NAME), current)
     if decoded is None:
         return None
@@ -326,6 +337,45 @@ def resolve_identity(
             user_id=user.id,
             permissions=granted_permissions(user.permissions, user.role),
             account_source=_account_source(user),
+        )
+    finally:
+        if owned:
+            session.close()
+
+
+def _assertion_identity(token: str, settings: Settings, db: Session | None) -> Identity | None:
+    """The person an MCP assertion names, as an SSO sign-in would resolve them, or None.
+    Administrators and stewards are refused: through the MCP nobody bypasses projects."""
+    claims = mcp_assertion.verify(token, settings)
+    if claims is None:
+        return None
+    owned = db is None
+    session = db or SessionLocal()
+    try:
+        user = session.scalars(select(User).where(
+            User.external_idp_id == claims.idp, User.external_subject == claims.subject
+        )).first()
+        if user is None or user.status != "active" or users_service.is_expired(user):
+            return None
+        if user.role in users_service.PLATFORM_ROLES:
+            # own short-lived session: the refusal is journaled whatever happens next
+            record_audit_event(
+                workspace_id=DEFAULT_WORKSPACE_ID, actor=user.username,
+                action="auth.mcp_privileged_refused", actor_user_id=user.id,
+                target=f"via:mcp tool:{claims.actor.get('tool', '-')}", project_id=None,
+                outcome=OUTCOME_REFUSED)
+            return None
+        granted = granted_permissions(user.permissions, user.role)
+        return Identity(
+            username=user.username,
+            role=user.role,
+            email=user.email,
+            account_expires_at=users_service.as_utc(user.expires_at),
+            user_id=user.id,
+            permissions=granted - mcp_assertion.MCP_FORBIDDEN,
+            account_source=_account_source(user),
+            via_mcp=True,
+            actor={**claims.actor, "via": "mcp"},
         )
     finally:
         if owned:

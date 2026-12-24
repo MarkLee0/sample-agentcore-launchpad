@@ -45,6 +45,7 @@ from app.services import api_keys as api_keys_service
 from app.services import share_links as share_links_service
 from app.services import steward as steward_service
 from app.services.audit import record_audit_event, record_structure_event
+from app.services.mcp_assertion import MCP_FORBIDDEN
 from app.services.project_telemetry import MAX_COST_TAGS, is_reserved_tag_key
 from app.services.users import PLATFORM_ROLES, ROLE_ADMIN, ROLE_STEWARD, STATUS_ACTIVE
 
@@ -1393,7 +1394,11 @@ def access_view(db: Session, identity: Any) -> dict[str, Any]:
                 projects.append(_project_entry(
                     project_id=m.project_id, name=m.name, status=m.status,
                     is_default=m.is_default, workspace_default=ws in m.workspace_defaults,
-                    permissions=m.permissions, sources=m.role_sources, bypass=False,
+                    permissions=(
+                        frozenset(m.permissions) - MCP_FORBIDDEN
+                        if getattr(identity, "via_mcp", False) else m.permissions
+                    ),
+                    sources=m.role_sources, bypass=False,
                 ))
             # the §2.6 header-less fallback, so the console starts where curl would
             if len(reachable) == 1:

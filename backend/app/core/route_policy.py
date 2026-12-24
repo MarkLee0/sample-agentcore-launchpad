@@ -84,6 +84,7 @@ from app.core.errors import AppError
 from app.routers.auth import require_admin, require_identity, require_permission
 from app.routers.workspaces import TIER_PROD, resolve_workspace
 from app.services.audit import record_audit_event, record_refusal
+from app.services.mcp_assertion import MCP_FORBIDDEN
 
 ADMIN = "admin"
 MEMBER = "member"
@@ -1272,6 +1273,15 @@ async def bind_request_project(request: Request) -> None:
     set_current_project(scope.id if scope is not None else None)
 
 
+def console_only_for_mcp(role: str) -> bool:
+    """Routes a request the MCP server signed never reaches (services/mcp_assertion.py):
+    administration, hub-global project management, and every human-decision key."""
+    if role == ADMIN or role.startswith(PPERM_PREFIX):
+        return True
+    keys = [part.removeprefix(_PERM_PREFIX) for part in role.split("+")]
+    return any(key in MCP_FORBIDDEN for key in keys)
+
+
 def enforce_route_policy(request: Request) -> None:
     """App-level dependency enforcing ROUTE_POLICY.
 
@@ -1294,6 +1304,13 @@ def enforce_route_policy(request: Request) -> None:
             f"{request.method} {path_format} is missing from ROUTE_POLICY "
             "(app/core/route_policy.py) — classify it before serving it.",
             status_code=500,
+        )
+    if console_only_for_mcp(role) and getattr(
+            getattr(request.state, "identity", None), "via_mcp", False):
+        raise AppError(
+            "auth.mcp_console_only",
+            f"{request.method} {path_format} is done in the console, not through the MCP",
+            status_code=403,
         )
     if (role == ADMIN or role.startswith(PPERM_PREFIX)) and department_admin_passes(
             request, path_format):

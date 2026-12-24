@@ -44,6 +44,14 @@ if [ -d "$ROOT/infra" ]; then
   (cd "$ROOT/infra" && uv run pytest -q); result $? "infra pytest"
 fi
 
+if [ -d "$ROOT/mcp-server" ]; then
+  section "mcp-server · ruff"
+  (cd "$ROOT/mcp-server" && uv run --frozen ruff check .); result $? "mcp-server ruff"
+
+  section "mcp-server · pytest"
+  (cd "$ROOT/mcp-server" && uv run --frozen pytest -q); result $? "mcp-server pytest"
+fi
+
 if [ -f "$ROOT/start.py" ] && [ -f "$ROOT/stop.sh" ]; then
   section "local lifecycle · syntax"
   (

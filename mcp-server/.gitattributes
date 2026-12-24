@@ -1,0 +1,6 @@
+# Stored and checked out as LF: these files run on the Linux host
+* text=auto eol=lf
+
+# Fold large generated snapshots and lockfile in GitHub PR diffs
+launchpad_mcp/data/*.json linguist-generated=true
+uv.lock linguist-generated=true

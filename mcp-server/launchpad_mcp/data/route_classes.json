@@ -1,0 +1,1989 @@
+[
+ {
+  "method": "GET",
+  "path": "/api/agents",
+  "class": "platform",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/agents/{agent_id}",
+  "class": "platform",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/agents/{agent_id}/versions",
+  "class": "platform",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/agents/{agent_id}/story",
+  "class": "platform",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/agents/eligible-projects",
+  "class": "platform",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/agents/{agent_id}/conversions",
+  "class": "platform",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/agents/{agent_id}/source",
+  "class": "platform",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/agents/{agent_id}/identity",
+  "class": "platform",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/agents/{agent_id}/network",
+  "class": "platform",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/agents/{agent_id}/mcp",
+  "class": "platform",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/agents/{agent_id}/invoke-access",
+  "class": "platform",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/agents/{agent_id}/telemetry",
+  "class": "platform",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/agents/{agent_id}/runtime-logs",
+  "class": "platform",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/agents/{agent_id}/prompt-drift",
+  "class": "platform",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/agents/{agent_id}/snapshots",
+  "class": "platform",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/agents/{agent_id}/snapshots/diff",
+  "class": "platform",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/agents/{agent_id}/snapshots/{seq}",
+  "class": "platform",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/storage-mounts/agents/{agent_id}",
+  "class": "platform",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/projects/{project_id}/isolation/agents/{agent_id}",
+  "class": "platform",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/jobs/{job_id}",
+  "class": "platform",
+  "actions": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/agents",
+  "class": "platform",
+  "actions": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/agents/{agent_id}/redeploy",
+  "class": "platform",
+  "actions": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/agents/{agent_id}/convert",
+  "class": "platform",
+  "actions": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/agents/{agent_id}/prompt-drift/adopt",
+  "class": "platform",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/agents/discovery",
+  "class": "platform",
+  "actions": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/agents/discovery/import",
+  "class": "platform",
+  "actions": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/agents/uploads",
+  "class": "platform",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/agents/uploads/{upload_id}",
+  "class": "platform",
+  "actions": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/agent-skills/import",
+  "class": "platform",
+  "actions": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/registry/skills/inspect",
+  "class": "platform",
+  "actions": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/storage-mounts/preflight",
+  "class": "platform",
+  "actions": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/custom-tools/check",
+  "class": "platform",
+  "actions": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/mcp-servers/{agent_id}/health",
+  "class": "platform",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/agent-templates",
+  "class": "platform",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/marketplace/templates",
+  "class": "platform",
+  "actions": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/marketplace/templates/{template_id}/use",
+  "class": "platform",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/model-catalog",
+  "class": "platform",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/network-profiles",
+  "class": "platform",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/network-profiles/{profile_id}",
+  "class": "platform",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/storage-mounts",
+  "class": "platform",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/custom-tools/sandbox",
+  "class": "platform",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/registry/attachables",
+  "class": "platform",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/identity/connections/oidc-sources",
+  "class": "platform",
+  "actions": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/chat/{agent_id}",
+  "class": "platform",
+  "actions": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/agents/{agent_id}/invoke",
+  "class": "platform",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/chat/{agent_id}/sessions",
+  "class": "platform",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/chat/{agent_id}/history",
+  "class": "platform",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/chat/{agent_id}/turns/{turn_id}/events",
+  "class": "platform",
+  "actions": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/chat/{agent_id}/turns/{turn_id}/stop",
+  "class": "platform",
+  "actions": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/chat/{agent_id}/sessions/{session_id}/stop",
+  "class": "platform",
+  "actions": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/chat/{agent_id}/feedback",
+  "class": "platform",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/agents/{agent_id}/suggested-questions",
+  "class": "platform",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/traces/{session_id}",
+  "class": "platform",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/chat/{agent_id}/memory",
+  "class": "platform",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/identity/grants/{connection}/status",
+  "class": "platform",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/apikeys",
+  "class": "platform",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/apikeys/{key_id}/usage",
+  "class": "platform",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/agents/{agent_id}/share-links",
+  "class": "platform",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/knowledge-bases",
+  "class": "platform",
+  "actions": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/knowledge-bases",
+  "class": "platform",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/knowledge-bases/{kb_id}",
+  "class": "platform",
+  "actions": null
+ },
+ {
+  "method": "PATCH",
+  "path": "/api/knowledge-bases/{kb_id}",
+  "class": "platform",
+  "actions": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/knowledge-bases/{kb_id}/files",
+  "class": "platform",
+  "actions": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/knowledge-bases/{kb_id}/data-sources",
+  "class": "platform",
+  "actions": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/knowledge-bases/{kb_id}/data-sources/{ds_id}/sync",
+  "class": "platform",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/knowledge-bases/{kb_id}/data-sources/{ds_id}/documents",
+  "class": "platform",
+  "actions": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/knowledge-bases/{kb_id}/query",
+  "class": "platform",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/knowledge-bases/source",
+  "class": "platform",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/registry/records",
+  "class": "platform",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/registry/records/search",
+  "class": "platform",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/registry/records/discoverable",
+  "class": "platform",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/registry/records/{record_id}",
+  "class": "platform",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/registry/records/{record_id}/live-agent-card",
+  "class": "platform",
+  "actions": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/registry/records",
+  "class": "platform",
+  "actions": null
+ },
+ {
+  "method": "PUT",
+  "path": "/api/registry/records/{record_id}",
+  "class": "platform",
+  "actions": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/registry/records/{record_id}/action",
+  "class": "platform",
+  "actions": [
+   "submit"
+  ]
+ },
+ {
+  "method": "POST",
+  "path": "/api/registry/records/{record_id}/reimport",
+  "class": "platform",
+  "actions": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/registry/skills/import",
+  "class": "platform",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/registry/skills/capabilities",
+  "class": "platform",
+  "actions": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/registry/a2a-demo",
+  "class": "platform",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/governance/gateways",
+  "class": "platform",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/governance/gateways/{gateway_id}/policies",
+  "class": "platform",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/governance/health",
+  "class": "platform",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/identity/connections",
+  "class": "platform",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/identity/connections/templates",
+  "class": "platform",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/identity/connections/{kind}/{name}",
+  "class": "platform",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/identity/gateway-targets",
+  "class": "platform",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/identity/grants",
+  "class": "platform",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/memory/overview",
+  "class": "platform",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/memory/actors",
+  "class": "platform",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/memory/sessions",
+  "class": "platform",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/memory/events",
+  "class": "platform",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/memory/namespaces",
+  "class": "platform",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/memory/records",
+  "class": "platform",
+  "actions": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/memory/records/search",
+  "class": "platform",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/memory/resources",
+  "class": "platform",
+  "actions": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/memory/resources",
+  "class": "platform",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/memory/resources/{memory_id}",
+  "class": "platform",
+  "actions": null
+ },
+ {
+  "method": "PUT",
+  "path": "/api/memory/resources/{memory_id}",
+  "class": "platform",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/observability/dashboard",
+  "class": "platform",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/observability/traces",
+  "class": "platform",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/observability/traces/{trace_id}",
+  "class": "platform",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/observability/sessions",
+  "class": "platform",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/observability/sessions/{session_id}",
+  "class": "platform",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/observability/sessions/{session_id}/transcript",
+  "class": "platform",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/overview",
+  "class": "platform",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/announcements",
+  "class": "platform",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/alerts",
+  "class": "platform",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/budgets/me",
+  "class": "platform",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/projects/{project_id}/quotas",
+  "class": "platform",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/intents",
+  "class": "platform",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/feedback",
+  "class": "platform",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/issues",
+  "class": "platform",
+  "actions": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/issues/sync",
+  "class": "platform",
+  "actions": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/issues",
+  "class": "platform",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/issues/{issue_id}",
+  "class": "platform",
+  "actions": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/issues/{issue_id}/resolve",
+  "class": "platform",
+  "actions": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/issues/{issue_id}/reopen",
+  "class": "platform",
+  "actions": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/issues/{issue_id}/fixes",
+  "class": "platform",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/agents/{agent_id}/review-links",
+  "class": "platform",
+  "actions": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/agents/{agent_id}/review-links",
+  "class": "platform",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/criteria-sets",
+  "class": "adlc",
+  "actions": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/criteria-sets",
+  "class": "adlc",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/criteria-sets/{lineage_id}",
+  "class": "adlc",
+  "actions": null
+ },
+ {
+  "method": "PUT",
+  "path": "/api/criteria-sets/{lineage_id}",
+  "class": "adlc",
+  "actions": null
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/criteria-sets/{lineage_id}",
+  "class": "adlc",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/criteria-sets/{lineage_id}/diff",
+  "class": "adlc",
+  "actions": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/criteria-sets/{lineage_id}/versions",
+  "class": "adlc",
+  "actions": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/criteria-sets/{lineage_id}/publish",
+  "class": "adlc",
+  "actions": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/criteria-sets/{lineage_id}/adopt-template",
+  "class": "adlc",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/golden-sets",
+  "class": "adlc",
+  "actions": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/golden-sets",
+  "class": "adlc",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/golden-sets/{dataset_id}",
+  "class": "adlc",
+  "actions": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/golden-sets/{dataset_id}/items",
+  "class": "adlc",
+  "actions": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/golden-sets/{dataset_id}/retire",
+  "class": "adlc",
+  "actions": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/golden-sets/{dataset_id}/move",
+  "class": "adlc",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/eval/runs/{run_id}/recommendation-inputs",
+  "class": "adlc",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/eval/runs/{run_id}/recommendations",
+  "class": "adlc",
+  "actions": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/eval/runs/{run_id}/recommendations",
+  "class": "adlc",
+  "actions": null
+ },
+ {
+  "method": "PUT",
+  "path": "/api/eval/runs/{run_id}/recommendations/{rec_id}/edit",
+  "class": "adlc",
+  "actions": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/eval/runs/{run_id}/recommendations/{rec_id}/accept",
+  "class": "adlc",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/experiments",
+  "class": "adlc",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/experiments/readiness",
+  "class": "adlc",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/experiments/providers",
+  "class": "adlc",
+  "actions": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/experiments",
+  "class": "adlc",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/experiments/{exp_id}",
+  "class": "adlc",
+  "actions": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/experiments/{exp_id}/action",
+  "class": "adlc",
+  "actions": [
+   "abtest",
+   "cleanup",
+   "gateway",
+   "recommend",
+   "traffic"
+  ]
+ },
+ {
+  "method": "POST",
+  "path": "/api/eval/runs/estimate",
+  "class": "adlc",
+  "actions": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/eval/runs",
+  "class": "adlc",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/eval/runs",
+  "class": "adlc",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/eval/runs/{run_id}",
+  "class": "adlc",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/eval/runs/{run_id}/results",
+  "class": "adlc",
+  "actions": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/eval/runs/{run_id}/stop",
+  "class": "adlc",
+  "actions": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/eval/runs/{run_id}/recheck",
+  "class": "adlc",
+  "actions": null
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/eval/runs/{run_id}",
+  "class": "adlc",
+  "actions": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/eval/runs/{run_id}/rerun",
+  "class": "adlc",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/eval/runs/compare-pair",
+  "class": "adlc",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/eval/runs/compare",
+  "class": "adlc",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/eval/runs/{run_id}/criteria",
+  "class": "adlc",
+  "actions": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/eval/runs/{run_id}/criteria/snapshot",
+  "class": "adlc",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/eval/scorecard",
+  "class": "adlc",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/eval/runs/{run_id}/cost",
+  "class": "adlc",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/eval/run-costs",
+  "class": "adlc",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/agents/{agent_id}/ladder",
+  "class": "adlc",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/eval/agents/{agent_id}/log-streams",
+  "class": "adlc",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/eval/log-services",
+  "class": "adlc",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/eval/log-groups",
+  "class": "adlc",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/eval/log-sessions",
+  "class": "adlc",
+  "actions": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/observability/session-previews",
+  "class": "adlc",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/eval/datasets",
+  "class": "adlc",
+  "actions": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/eval/datasets",
+  "class": "adlc",
+  "actions": null
+ },
+ {
+  "method": "PUT",
+  "path": "/api/eval/datasets/{dataset_id}",
+  "class": "adlc",
+  "actions": null
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/eval/datasets/{dataset_id}",
+  "class": "adlc",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/eval/evaluators",
+  "class": "adlc",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/eval/evaluators/{evaluator_id}",
+  "class": "adlc",
+  "actions": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/eval/evaluators",
+  "class": "adlc",
+  "actions": null
+ },
+ {
+  "method": "PUT",
+  "path": "/api/eval/evaluators/{evaluator_id}",
+  "class": "adlc",
+  "actions": null
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/eval/evaluators/{evaluator_id}",
+  "class": "adlc",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/annotation-tasks",
+  "class": "adlc",
+  "actions": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/annotation-tasks",
+  "class": "adlc",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/annotation-tasks/{task_id}",
+  "class": "adlc",
+  "actions": null
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/annotation-tasks/{task_id}",
+  "class": "adlc",
+  "actions": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/annotation-tasks/{task_id}/labels",
+  "class": "adlc",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/annotation-tasks/{task_id}/agreement",
+  "class": "adlc",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/annotation-tasks/{task_id}/links",
+  "class": "adlc",
+  "actions": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/annotation-tasks/{task_id}/links",
+  "class": "adlc",
+  "actions": null
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/annotation-tasks/{task_id}/links/{link_id}",
+  "class": "adlc",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/calibration/candidate-runs",
+  "class": "adlc",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/calibration/run-criteria/{run_id}",
+  "class": "adlc",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/calibration/{criterion_key}",
+  "class": "adlc",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/agents/{agent_id}/release",
+  "class": "adlc",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/agents/{agent_id}/release/gate",
+  "class": "adlc",
+  "actions": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/agents/{agent_id}/release/evaluate",
+  "class": "adlc",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/agents/{agent_id}/scorecard",
+  "class": "adlc",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/release-policies/{workspace_id}",
+  "class": "adlc",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/mcp-servers/{agent_id}/reviews",
+  "class": "adlc",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/mcp-servers/{agent_id}/reviews/{review_id}",
+  "class": "adlc",
+  "actions": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/agents/{agent_id}/waivers",
+  "class": "adlc",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/release-records",
+  "class": "adlc",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/release-records/{record_id}",
+  "class": "adlc",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/agents/{agent_id}/release-bundles",
+  "class": "adlc",
+  "actions": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/agents/{agent_id}/release-bundles",
+  "class": "adlc",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/workspaces",
+  "class": "adlc",
+  "actions": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/promotions",
+  "class": "adlc",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/promotions",
+  "class": "adlc",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/promotions/{promotion_id}",
+  "class": "adlc",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/promotions/{promotion_id}/plan",
+  "class": "adlc",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/promotions/{promotion_id}/execution",
+  "class": "adlc",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/runtime-canaries",
+  "class": "adlc",
+  "actions": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/runtime-canaries",
+  "class": "adlc",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/runtime-canaries/{canary_id}",
+  "class": "adlc",
+  "actions": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/runtime-canaries/{canary_id}/action",
+  "class": "adlc",
+  "actions": [
+   "cleanup",
+   "setup",
+   "traffic"
+  ]
+ },
+ {
+  "method": "POST",
+  "path": "/api/mcp-servers/{agent_id}/reviews/check",
+  "class": "adlc",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/agents/{agent_id}/watch",
+  "class": "adlc",
+  "actions": null
+ },
+ {
+  "method": "PUT",
+  "path": "/api/agents/{agent_id}/watch",
+  "class": "adlc",
+  "actions": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/agents/{agent_id}/watch/run",
+  "class": "adlc",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/admission",
+  "class": "adlc",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/admission/{candidate_id}",
+  "class": "adlc",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/eval/online",
+  "class": "adlc",
+  "actions": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/eval/online",
+  "class": "adlc",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/eval/online/{config_id}",
+  "class": "adlc",
+  "actions": null
+ },
+ {
+  "method": "PATCH",
+  "path": "/api/eval/online/{config_id}",
+  "class": "adlc",
+  "actions": null
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/eval/online/{config_id}",
+  "class": "adlc",
+  "actions": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/eval/online/{config_id}/pause",
+  "class": "adlc",
+  "actions": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/eval/online/{config_id}/resume",
+  "class": "adlc",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/eval/online/{config_id}/results",
+  "class": "adlc",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/eval/online/{config_id}/reports",
+  "class": "adlc",
+  "actions": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/eval/online/{config_id}/reports",
+  "class": "adlc",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/eval/online/{config_id}/reports/{batch_id}",
+  "class": "adlc",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/eval/online/{config_id}/cost",
+  "class": "adlc",
+  "actions": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/eval/datasets/from-sessions",
+  "class": "adlc",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/eval/pipelines",
+  "class": "adlc",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/eval/pipelines/{pipeline_id}",
+  "class": "adlc",
+  "actions": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/eval/pipelines",
+  "class": "adlc",
+  "actions": null
+ },
+ {
+  "method": "PUT",
+  "path": "/api/eval/pipelines/{pipeline_id}",
+  "class": "adlc",
+  "actions": null
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/eval/pipelines/{pipeline_id}",
+  "class": "adlc",
+  "actions": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/eval/pipelines/{pipeline_id}/run",
+  "class": "adlc",
+  "actions": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/eval/pipelines/preview-logs",
+  "class": "adlc",
+  "actions": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/observability/sessions/{session_id}/evaluate",
+  "class": "adlc",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/overview/online-quality",
+  "class": "adlc",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/agents/{agent_id}/rules",
+  "class": "adlc",
+  "actions": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/agents/{agent_id}/rules",
+  "class": "adlc",
+  "actions": null
+ },
+ {
+  "method": "PATCH",
+  "path": "/api/agents/{agent_id}/rules/{rule_id}",
+  "class": "adlc",
+  "actions": null
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/agents/{agent_id}/rules/{rule_id}",
+  "class": "adlc",
+  "actions": null
+ },
+ {
+  "method": "PUT",
+  "path": "/api/agents/{agent_id}/rules-order",
+  "class": "adlc",
+  "actions": null
+ },
+ {
+  "method": "PUT",
+  "path": "/api/agents/{agent_id}/rules-enabled",
+  "class": "adlc",
+  "actions": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/agents/{agent_id}/rules/test",
+  "class": "adlc",
+  "actions": null
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/agents/{agent_id}",
+  "class": "console",
+  "actions": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/agents/{agent_id}/snapshots/{seq}/rollback",
+  "class": "console",
+  "actions": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/agents/{agent_id}/inbound-auth",
+  "class": "console",
+  "actions": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/mcp-servers/{agent_id}/rollback",
+  "class": "console",
+  "actions": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/mcp-servers/{agent_id}/policies/scaffold",
+  "class": "console",
+  "actions": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/mcp-servers/{agent_id}/reviews/{review_id}/approve",
+  "class": "console",
+  "actions": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/mcp-servers/{agent_id}/reviews/{review_id}/reject",
+  "class": "console",
+  "actions": null
+ },
+ {
+  "method": "PUT",
+  "path": "/api/custom-tools/sandbox",
+  "class": "console",
+  "actions": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/custom-tools/approvals",
+  "class": "console",
+  "actions": null
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/custom-tools/approvals/{code_hash}",
+  "class": "console",
+  "actions": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/marketplace/templates",
+  "class": "console",
+  "actions": null
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/marketplace/templates/{template_id}",
+  "class": "console",
+  "actions": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/apikeys",
+  "class": "console",
+  "actions": null
+ },
+ {
+  "method": "PATCH",
+  "path": "/api/apikeys/{key_id}",
+  "class": "console",
+  "actions": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/apikeys/{key_id}/enable",
+  "class": "console",
+  "actions": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/apikeys/{key_id}/disable",
+  "class": "console",
+  "actions": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/agents/{agent_id}/share-links",
+  "class": "console",
+  "actions": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/agents/{agent_id}/channel-links",
+  "class": "console",
+  "actions": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/share-links/{link_id}/revoke",
+  "class": "console",
+  "actions": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/criteria-sets/{lineage_id}/sign",
+  "class": "console",
+  "actions": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/golden-sets/{dataset_id}/seed",
+  "class": "console",
+  "actions": null
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/golden-sets/{dataset_id}",
+  "class": "console",
+  "actions": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/annotation-tasks/{task_id}/adjudicate",
+  "class": "console",
+  "actions": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/annotation-tasks/{task_id}/decide",
+  "class": "console",
+  "actions": null
+ },
+ {
+  "method": "PUT",
+  "path": "/api/release-policies/{workspace_id}",
+  "class": "console",
+  "actions": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/agents/{agent_id}/release/sign",
+  "class": "console",
+  "actions": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/agents/{agent_id}/release/block",
+  "class": "console",
+  "actions": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/agents/{agent_id}/release/rollback",
+  "class": "console",
+  "actions": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/agents/{agent_id}/release/migrate",
+  "class": "console",
+  "actions": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/waivers/{waiver_id}/approve",
+  "class": "console",
+  "actions": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/waivers/{waiver_id}/reject",
+  "class": "console",
+  "actions": null
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/waivers/{waiver_id}",
+  "class": "console",
+  "actions": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/promotions/{promotion_id}/review",
+  "class": "console",
+  "actions": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/promotions/{promotion_id}/execute",
+  "class": "console",
+  "actions": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/promotions/{promotion_id}/rollback",
+  "class": "console",
+  "actions": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/experiments/{exp_id}/action",
+  "class": "console",
+  "actions": [
+   "promote",
+   "verdict"
+  ]
+ },
+ {
+  "method": "POST",
+  "path": "/api/runtime-canaries/{canary_id}/action",
+  "class": "console",
+  "actions": [
+   "advance",
+   "complete",
+   "rollback"
+  ]
+ },
+ {
+  "method": "POST",
+  "path": "/api/admission/{candidate_id}/admit",
+  "class": "console",
+  "actions": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/admission/{candidate_id}/reject",
+  "class": "console",
+  "actions": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/admission/{candidate_id}/duplicate",
+  "class": "console",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/audit",
+  "class": "console",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/users",
+  "class": "console",
+  "actions": null
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/knowledge-bases/{kb_id}",
+  "class": "console",
+  "actions": null
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/knowledge-bases/{kb_id}/data-sources/{ds_id}",
+  "class": "console",
+  "actions": null
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/registry/records/{record_id}",
+  "class": "console",
+  "actions": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/registry/records/{record_id}/action",
+  "class": "console",
+  "actions": [
+   "approve",
+   "disable",
+   "publish",
+   "reject",
+   "republish"
+  ]
+ },
+ {
+  "method": "POST",
+  "path": "/api/registry/skills/capabilities/git-install",
+  "class": "console",
+  "actions": null
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/memory/resources/{memory_id}",
+  "class": "console",
+  "actions": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/memory/resources/{memory_id}/adopt",
+  "class": "console",
+  "actions": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/identity/connections/oauth2",
+  "class": "console",
+  "actions": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/identity/connections/api-key",
+  "class": "console",
+  "actions": null
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/identity/connections/{kind}/{name}",
+  "class": "console",
+  "actions": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/identity/gateway-targets",
+  "class": "console",
+  "actions": null
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/identity/gateway-targets/{target_id}",
+  "class": "console",
+  "actions": null
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/identity/grants/{connection}",
+  "class": "console",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/identity/inbound-auth/default",
+  "class": "console",
+  "actions": null
+ },
+ {
+  "method": "PUT",
+  "path": "/api/identity/inbound-auth/default",
+  "class": "console",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/identity/consent-portal",
+  "class": "console",
+  "actions": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/identity/consent-portal",
+  "class": "console",
+  "actions": null
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/identity/consent-portal",
+  "class": "console",
+  "actions": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/identity/oauth/complete",
+  "class": "console",
+  "actions": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/observability/prices/refresh",
+  "class": "console",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/costs",
+  "class": "console",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/costs/month-to-date",
+  "class": "console",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/costs/billing",
+  "class": "console",
+  "actions": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/alerts",
+  "class": "console",
+  "actions": null
+ },
+ {
+  "method": "PATCH",
+  "path": "/api/alerts/{rule_id}",
+  "class": "console",
+  "actions": null
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/alerts/{rule_id}",
+  "class": "console",
+  "actions": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/alerts/evaluate",
+  "class": "console",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/budgets/platform",
+  "class": "console",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/departments/{department_id}/budget",
+  "class": "console",
+  "actions": null
+ },
+ {
+  "method": "PUT",
+  "path": "/api/departments/{department_id}/budget",
+  "class": "console",
+  "actions": null
+ },
+ {
+  "method": "PUT",
+  "path": "/api/projects/{project_id}/budget",
+  "class": "console",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/overview/ttfa",
+  "class": "console",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/inbox",
+  "class": "console",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/fleet",
+  "class": "console",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/context-layer",
+  "class": "excluded",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/context-layer/namespaces",
+  "class": "excluded",
+  "actions": null
+ },
+ {
+  "method": "POST",
+  "path": "/api/context-layer/authorize",
+  "class": "excluded",
+  "actions": null
+ },
+ {
+  "method": "GET",
+  "path": "/api/context-layer/demo-account",
+  "class": "excluded",
+  "actions": null
+ }
+]

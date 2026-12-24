@@ -1,0 +1,17 @@
+[Unit]
+Description=Launchpad MCP directory and membership sync
+After=launchpad-backend.service
+Wants=launchpad-backend.service
+
+[Service]
+Type=oneshot
+# root: it reads the console administrator credentials, which the MCP service cannot
+ExecStart=/home/ubuntu/agentcore_launchpad/mcp-server/.venv/bin/python -m launchpad_mcp.sync
+WorkingDirectory=/home/ubuntu/agentcore_launchpad/mcp-server
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/var/lib/launchpad-mcp
+IPAddressAllow=localhost
+IPAddressDeny=any

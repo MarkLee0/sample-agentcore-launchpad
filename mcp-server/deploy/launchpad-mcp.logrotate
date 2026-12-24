@@ -1,0 +1,10 @@
+/var/lib/launchpad-mcp/audit.jsonl {
+    weekly
+    rotate 26
+    compress
+    delaycompress
+    missingok
+    notifempty
+    copytruncate
+    create 0600 launchpad-mcp launchpad-mcp
+}
