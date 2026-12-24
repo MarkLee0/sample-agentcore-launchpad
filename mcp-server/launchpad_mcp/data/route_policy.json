@@ -1,0 +1,3614 @@
+{
+ "routes": {
+  "DELETE /api/admin/sso/providers/{provider_id}": {
+   "billing": "-",
+   "role": "admin",
+   "scope": "hub"
+  },
+  "DELETE /api/admin/sso/providers/{provider_id}/scim/token": {
+   "billing": "-",
+   "role": "admin",
+   "scope": "hub"
+  },
+  "DELETE /api/agents/{agent_id}": {
+   "billing": "free",
+   "role": "perm:agents.delete",
+   "scope": "project"
+  },
+  "DELETE /api/agents/{agent_id}/rules/{rule_id}": {
+   "billing": "free",
+   "role": "perm:project.write",
+   "scope": "project"
+  },
+  "DELETE /api/alerts/{rule_id}": {
+   "billing": "-",
+   "role": "admin",
+   "scope": "project"
+  },
+  "DELETE /api/annotation-tasks/{task_id}": {
+   "billing": "-",
+   "role": "perm:criteria.manage",
+   "scope": "project"
+  },
+  "DELETE /api/annotation-tasks/{task_id}/links/{link_id}": {
+   "billing": "-",
+   "role": "perm:judge.calibrate",
+   "scope": "project"
+  },
+  "DELETE /api/announcements/{announcement_id}": {
+   "billing": "-",
+   "role": "admin",
+   "scope": "hub"
+  },
+  "DELETE /api/assistant/architect/conversations/{conversation_id}": {
+   "billing": "free",
+   "role": "perm:project.use",
+   "scope": "project"
+  },
+  "DELETE /api/assistant/architect/conversations/{conversation_id}/evaluation-plan/operations/{operation_id}/assets": {
+   "billing": "free",
+   "role": "perm:agents.deploy",
+   "scope": "project"
+  },
+  "DELETE /api/coding/repos/{repo_id}": {
+   "billing": "free",
+   "role": "perm:project.use",
+   "scope": "project"
+  },
+  "DELETE /api/coding/runtime": {
+   "billing": "free",
+   "role": "admin",
+   "scope": "project"
+  },
+  "DELETE /api/context-layer": {
+   "billing": "free",
+   "role": "admin",
+   "scope": "project"
+  },
+  "DELETE /api/context-layer/gateway": {
+   "billing": "free",
+   "role": "admin",
+   "scope": "project"
+  },
+  "DELETE /api/conversations/{session_id}": {
+   "billing": "free",
+   "role": "perm:project.use",
+   "scope": "project"
+  },
+  "DELETE /api/criteria-sets/{lineage_id}": {
+   "billing": "-",
+   "role": "perm:criteria.manage",
+   "scope": "project"
+  },
+  "DELETE /api/custom-tools/approvals/{code_hash}": {
+   "billing": "-",
+   "role": "admin",
+   "scope": "project"
+  },
+  "DELETE /api/demos/browser/{session_id}": {
+   "billing": "free",
+   "role": "perm:project.write",
+   "scope": "project"
+  },
+  "DELETE /api/departments/{department_id}": {
+   "billing": "-",
+   "role": "admin",
+   "scope": "hub"
+  },
+  "DELETE /api/eval/datasets/cloud/{cloud_id}": {
+   "billing": "free",
+   "role": "perm:project.write",
+   "scope": "project"
+  },
+  "DELETE /api/eval/datasets/cloud/{cloud_id}/versions/{version}": {
+   "billing": "free",
+   "role": "perm:project.write",
+   "scope": "project"
+  },
+  "DELETE /api/eval/datasets/{dataset_id}": {
+   "billing": "free",
+   "role": "perm:project.write",
+   "scope": "project"
+  },
+  "DELETE /api/eval/evaluators/{evaluator_id}": {
+   "billing": "free",
+   "role": "perm:project.write",
+   "scope": "project"
+  },
+  "DELETE /api/eval/online/{config_id}": {
+   "billing": "free",
+   "role": "perm:project.write",
+   "scope": "project"
+  },
+  "DELETE /api/eval/pipelines/{pipeline_id}": {
+   "billing": "free",
+   "role": "perm:project.write",
+   "scope": "project"
+  },
+  "DELETE /api/eval/runs/{run_id}": {
+   "billing": "free",
+   "role": "perm:eval.run",
+   "scope": "project"
+  },
+  "DELETE /api/gateway-tools/lambda/{target_id}": {
+   "billing": "-",
+   "role": "infra+perm:agents.deploy",
+   "scope": "project"
+  },
+  "DELETE /api/golden-sets/{dataset_id}": {
+   "billing": "free",
+   "role": "admin",
+   "scope": "project"
+  },
+  "DELETE /api/governance/gateways/{gateway_id}/guardrail-providers/{provider_id}": {
+   "billing": "free",
+   "role": "admin",
+   "scope": "project"
+  },
+  "DELETE /api/governance/gateways/{gateway_id}/manage": {
+   "billing": "free",
+   "role": "infra",
+   "scope": "project"
+  },
+  "DELETE /api/governance/gateways/{gateway_id}/policies/{policy_id}": {
+   "billing": "free",
+   "role": "infra",
+   "scope": "project"
+  },
+  "DELETE /api/governance/gateways/{gateway_id}/rate-limits/{rate_limit_id}": {
+   "billing": "free",
+   "role": "infra",
+   "scope": "project"
+  },
+  "DELETE /api/greenlight-steward/conversations/{conversation_id}": {
+   "billing": "-",
+   "role": "perm:project.use",
+   "scope": "project"
+  },
+  "DELETE /api/identity/connections/{kind}/{name}": {
+   "billing": "-",
+   "role": "perm:identity.manage",
+   "scope": "project"
+  },
+  "DELETE /api/identity/consent-portal": {
+   "billing": "-",
+   "role": "admin",
+   "scope": "project"
+  },
+  "DELETE /api/identity/gateway-targets/{target_id}": {
+   "billing": "-",
+   "role": "infra+perm:identity.manage",
+   "scope": "project"
+  },
+  "DELETE /api/identity/grants/{connection}": {
+   "billing": "-",
+   "role": "perm:identity.grant",
+   "scope": "project"
+  },
+  "DELETE /api/knowledge-bases/{kb_id}": {
+   "billing": "free",
+   "role": "perm:project.write",
+   "scope": "project"
+  },
+  "DELETE /api/knowledge-bases/{kb_id}/data-sources/{ds_id}": {
+   "billing": "free",
+   "role": "perm:project.write",
+   "scope": "project"
+  },
+  "DELETE /api/marketplace/templates/{template_id}": {
+   "billing": "-",
+   "role": "infra",
+   "scope": "project"
+  },
+  "DELETE /api/memory/resources/{memory_id}": {
+   "billing": "free",
+   "role": "perm:memory.manage",
+   "scope": "project"
+  },
+  "DELETE /api/models/settings/{field}": {
+   "billing": "-",
+   "role": "admin",
+   "scope": "hub"
+  },
+  "DELETE /api/network-profiles/{profile_id}": {
+   "billing": "-",
+   "role": "admin",
+   "scope": "workspace"
+  },
+  "DELETE /api/projects/{project_id}/members/{user_id}": {
+   "billing": "-",
+   "role": "pperm:project.members",
+   "scope": "hub"
+  },
+  "DELETE /api/projects/{project_id}/roles/{role_key}": {
+   "billing": "-",
+   "role": "pperm:project.members",
+   "scope": "hub"
+  },
+  "DELETE /api/projects/{project_id}/shares/{share_id}": {
+   "billing": "-",
+   "role": "pperm:project.share",
+   "scope": "hub"
+  },
+  "DELETE /api/registry/records/{record_id}": {
+   "billing": "free",
+   "role": "infra",
+   "scope": "project"
+  },
+  "DELETE /api/resource-mappings/{kind}/{name}": {
+   "billing": "-",
+   "role": "perm:promotion.approve",
+   "scope": "project"
+  },
+  "DELETE /api/scim/v2/Groups/{group_id}": {
+   "billing": "-",
+   "role": "public",
+   "scope": "hub"
+  },
+  "DELETE /api/scim/v2/Users/{user_id}": {
+   "billing": "-",
+   "role": "public",
+   "scope": "hub"
+  },
+  "DELETE /api/skill-lab/jobs/{job_id}": {
+   "billing": "free",
+   "role": "perm:project.write",
+   "scope": "project"
+  },
+  "DELETE /api/skill-lab/tasksets/{taskset_id}": {
+   "billing": "free",
+   "role": "perm:project.write",
+   "scope": "project"
+  },
+  "DELETE /api/storage-mounts/{storage_id}": {
+   "billing": "-",
+   "role": "admin",
+   "scope": "workspace"
+  },
+  "DELETE /api/system-agents/{preset_key}": {
+   "billing": "-",
+   "role": "admin",
+   "scope": "workspace"
+  },
+  "DELETE /api/users/{user_id}": {
+   "billing": "-",
+   "role": "admin",
+   "scope": "hub"
+  },
+  "DELETE /api/videos/manage/{video_id}": {
+   "billing": "-",
+   "role": "admin",
+   "scope": "hub"
+  },
+  "DELETE /api/waivers/{waiver_id}": {
+   "billing": "-",
+   "role": "perm:waiver.approve",
+   "scope": "project"
+  },
+  "DELETE /api/workspaces/{workspace_id}": {
+   "billing": "-",
+   "role": "admin",
+   "scope": "hub"
+  },
+  "GET /api/admin/sso/providers": {
+   "billing": "-",
+   "role": "admin",
+   "scope": "hub"
+  },
+  "GET /api/admin/sso/providers/{provider_id}": {
+   "billing": "-",
+   "role": "admin",
+   "scope": "hub"
+  },
+  "GET /api/admin/sso/providers/{provider_id}/logins": {
+   "billing": "-",
+   "role": "admin",
+   "scope": "hub"
+  },
+  "GET /api/admin/sso/providers/{provider_id}/mappings": {
+   "billing": "-",
+   "role": "admin",
+   "scope": "hub"
+  },
+  "GET /api/admin/sso/settings": {
+   "billing": "-",
+   "role": "admin",
+   "scope": "hub"
+  },
+  "GET /api/admin/sso/users/{user_id}": {
+   "billing": "-",
+   "role": "admin",
+   "scope": "hub"
+  },
+  "GET /api/admins": {
+   "billing": "-",
+   "role": "admin",
+   "scope": "hub"
+  },
+  "GET /api/admission": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/admission/{candidate_id}": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/agent-templates": {
+   "billing": "-",
+   "role": "member",
+   "scope": "hub"
+  },
+  "GET /api/agents": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/agents/byoc/image-platforms": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/agents/discovery": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/agents/eligible-projects": {
+   "billing": "-",
+   "role": "member",
+   "scope": "workspace"
+  },
+  "GET /api/agents/uploads/{upload_id}": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/agents/{agent_id}": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/agents/{agent_id}/conversions": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/agents/{agent_id}/identity": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/agents/{agent_id}/invoke-access": {
+   "billing": "-",
+   "role": "perm:project.use",
+   "scope": "project"
+  },
+  "GET /api/agents/{agent_id}/ladder": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/agents/{agent_id}/mcp": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/agents/{agent_id}/network": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/agents/{agent_id}/prompt-drift": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/agents/{agent_id}/release": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/agents/{agent_id}/release-bundles": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/agents/{agent_id}/release/gate": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/agents/{agent_id}/review-links": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/agents/{agent_id}/rules": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/agents/{agent_id}/runtime-logs": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/agents/{agent_id}/scorecard": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/agents/{agent_id}/share-links": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/agents/{agent_id}/snapshots": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/agents/{agent_id}/snapshots/diff": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/agents/{agent_id}/snapshots/{seq}": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/agents/{agent_id}/source": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/agents/{agent_id}/story": {
+   "billing": "-",
+   "role": "perm:project.use",
+   "scope": "project"
+  },
+  "GET /api/agents/{agent_id}/suggested-questions": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/agents/{agent_id}/telemetry": {
+   "billing": "-",
+   "role": "perm:project.use",
+   "scope": "project"
+  },
+  "GET /api/agents/{agent_id}/versions": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/agents/{agent_id}/watch": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/alerts": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/annotation-tasks": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/annotation-tasks/{task_id}": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/annotation-tasks/{task_id}/agreement": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/annotation-tasks/{task_id}/links": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/announcements": {
+   "billing": "-",
+   "role": "member",
+   "scope": "hub"
+  },
+  "GET /api/announcements/manage": {
+   "billing": "-",
+   "role": "admin",
+   "scope": "hub"
+  },
+  "GET /api/announcements/{announcement_id}": {
+   "billing": "-",
+   "role": "admin",
+   "scope": "hub"
+  },
+  "GET /api/apikeys": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/apikeys/{key_id}/usage": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/assistant/architect": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/assistant/architect/conversations": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/assistant/architect/conversations/{conversation_id}": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/assistant/architect/conversations/{conversation_id}/evaluation-plan": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/assistant/architect/conversations/{conversation_id}/evaluation-plan/operations/{operation_id}": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/assistant/architect/conversations/{conversation_id}/footprint": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/audit": {
+   "billing": "-",
+   "role": "admin",
+   "scope": "workspace"
+  },
+  "GET /api/auth/oidc/{provider_id}/callback": {
+   "billing": "-",
+   "role": "public",
+   "scope": "hub"
+  },
+  "GET /api/auth/oidc/{provider_id}/start": {
+   "billing": "-",
+   "role": "public",
+   "scope": "hub"
+  },
+  "GET /api/auth/providers": {
+   "billing": "-",
+   "role": "public",
+   "scope": "hub"
+  },
+  "GET /api/auth/saml/{provider_id}/metadata": {
+   "billing": "-",
+   "role": "public",
+   "scope": "hub"
+  },
+  "GET /api/auth/saml/{provider_id}/sls": {
+   "billing": "-",
+   "role": "public",
+   "scope": "hub"
+  },
+  "GET /api/auth/saml/{provider_id}/start": {
+   "billing": "-",
+   "role": "public",
+   "scope": "hub"
+  },
+  "GET /api/auth/status": {
+   "billing": "-",
+   "role": "public",
+   "scope": "hub"
+  },
+  "GET /api/aws-context": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/aws-context/{agent_context_id}": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/budgets/me": {
+   "billing": "-",
+   "role": "member",
+   "scope": "hub"
+  },
+  "GET /api/budgets/platform": {
+   "billing": "-",
+   "role": "admin",
+   "scope": "hub"
+  },
+  "GET /api/calibration/candidate-runs": {
+   "billing": "-",
+   "role": "perm:criteria.manage",
+   "scope": "project"
+  },
+  "GET /api/calibration/run-criteria/{run_id}": {
+   "billing": "-",
+   "role": "perm:criteria.manage",
+   "scope": "project"
+  },
+  "GET /api/calibration/{criterion_key}": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/chat/{agent_id}/history": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/chat/{agent_id}/memory": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/chat/{agent_id}/sessions": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/chat/{agent_id}/sessions/{session_id}/files": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/chat/{agent_id}/sessions/{session_id}/files/download": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/chat/{agent_id}/turns/{turn_id}/events": {
+   "billing": "-",
+   "role": "perm:project.use",
+   "scope": "project"
+  },
+  "GET /api/coding/repos": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/coding/repos/{repo_id}": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/coding/repos/{repo_id}/changes": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/coding/repos/{repo_id}/diff": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/coding/repos/{repo_id}/events": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/coding/repos/{repo_id}/file": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/coding/repos/{repo_id}/tree": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/coding/runtime": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/context-layer": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/context-layer/demo-account": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/context-layer/gateway": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/context-layer/health": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/context-layer/namespaces": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/context-layer/namespaces/{namespace_id}": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/context-layer/namespaces/{namespace_id}/metrics": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/context-layer/namespaces/{namespace_id}/ontology": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/context-layer/namespaces/{namespace_id}/sources": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/conversations": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/conversations/{session_id}": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/conversations/{session_id}/messages": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/cost-tags": {
+   "billing": "-",
+   "role": "admin",
+   "scope": "workspace"
+  },
+  "GET /api/cost-tags/backfill": {
+   "billing": "-",
+   "role": "admin",
+   "scope": "workspace"
+  },
+  "GET /api/costs": {
+   "billing": "-",
+   "role": "admin",
+   "scope": "workspace"
+  },
+  "GET /api/costs/billing": {
+   "billing": "-",
+   "role": "admin",
+   "scope": "workspace"
+  },
+  "GET /api/costs/month-to-date": {
+   "billing": "-",
+   "role": "admin",
+   "scope": "workspace"
+  },
+  "GET /api/criteria-sets": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/criteria-sets/{lineage_id}": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/criteria-sets/{lineage_id}/diff": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/custom-tools/approvals": {
+   "billing": "-",
+   "role": "perm:project.use",
+   "scope": "project"
+  },
+  "GET /api/custom-tools/sandbox": {
+   "billing": "-",
+   "role": "member",
+   "scope": "workspace"
+  },
+  "GET /api/demos/browser/options": {
+   "billing": "-",
+   "role": "member",
+   "scope": "workspace"
+  },
+  "GET /api/departments": {
+   "billing": "-",
+   "role": "member",
+   "scope": "hub"
+  },
+  "GET /api/departments/{department_id}/admins": {
+   "billing": "-",
+   "role": "admin",
+   "scope": "hub"
+  },
+  "GET /api/departments/{department_id}/budget": {
+   "billing": "-",
+   "role": "admin",
+   "scope": "hub"
+  },
+  "GET /api/departments/{department_id}/workspaces": {
+   "billing": "-",
+   "role": "admin",
+   "scope": "hub"
+  },
+  "GET /api/docs": {
+   "billing": "-",
+   "role": "public",
+   "scope": "hub"
+  },
+  "GET /api/environments/compare": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/environments/drift": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/eval/agents/{agent_id}/findings": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/eval/agents/{agent_id}/findings/{insight_id}": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/eval/agents/{agent_id}/log-streams": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/eval/datasets": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/eval/datasets/cloud": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/eval/datasets/cloud/{cloud_id}": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/eval/evaluators": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/eval/evaluators/{evaluator_id}": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/eval/insight-store": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/eval/log-groups": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/eval/log-services": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/eval/log-sessions": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/eval/online": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/eval/online/{config_id}": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/eval/online/{config_id}/cost": {
+   "billing": "-",
+   "role": "perm:project.use",
+   "scope": "project"
+  },
+  "GET /api/eval/online/{config_id}/reports": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/eval/online/{config_id}/reports/{batch_id}": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/eval/online/{config_id}/results": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/eval/pipelines": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/eval/pipelines/{pipeline_id}": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/eval/queue": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/eval/run-costs": {
+   "billing": "-",
+   "role": "perm:project.use",
+   "scope": "project"
+  },
+  "GET /api/eval/runs": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/eval/runs/compare": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/eval/runs/compare-pair": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/eval/runs/{run_id}": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/eval/runs/{run_id}/cost": {
+   "billing": "-",
+   "role": "perm:project.use",
+   "scope": "project"
+  },
+  "GET /api/eval/runs/{run_id}/criteria": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/eval/runs/{run_id}/findings": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/eval/runs/{run_id}/recommendation-inputs": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/eval/runs/{run_id}/recommendations": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/eval/runs/{run_id}/results": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/eval/scorecard": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/experiments": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/experiments/providers": {
+   "billing": "-",
+   "role": "member",
+   "scope": "workspace"
+  },
+  "GET /api/experiments/readiness": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/experiments/{exp_id}": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/feedback": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/fleet": {
+   "billing": "-",
+   "role": "admin",
+   "scope": "hub"
+  },
+  "GET /api/gateway-tools/external": {
+   "billing": "-",
+   "role": "perm:project.use",
+   "scope": "project"
+  },
+  "GET /api/gateway-tools/lambda": {
+   "billing": "-",
+   "role": "perm:project.use",
+   "scope": "project"
+  },
+  "GET /api/gateway-tools/unmanaged": {
+   "billing": "-",
+   "role": "perm:project.use",
+   "scope": "project"
+  },
+  "GET /api/gateway-tools/{tool_id}/reviews": {
+   "billing": "-",
+   "role": "perm:project.use",
+   "scope": "project"
+  },
+  "GET /api/gateway-tools/{tool_id}/reviews/{review_id}": {
+   "billing": "-",
+   "role": "perm:project.use",
+   "scope": "project"
+  },
+  "GET /api/generate-code/status": {
+   "billing": "-",
+   "role": "member",
+   "scope": "workspace"
+  },
+  "GET /api/golden-sets": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/golden-sets/{dataset_id}": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/governance/decisions": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/governance/gateways": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/governance/gateways/{gateway_id}": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/governance/gateways/{gateway_id}/audit": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/governance/gateways/{gateway_id}/decisions": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/governance/gateways/{gateway_id}/generations/{generation_id}": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/governance/gateways/{gateway_id}/guardrails": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/governance/gateways/{gateway_id}/policies": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/governance/gateways/{gateway_id}/rate-limits": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/governance/gateways/{gateway_id}/registry-preview": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/governance/guardrail": {
+   "billing": "-",
+   "role": "member",
+   "scope": "workspace"
+  },
+  "GET /api/governance/health": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/governance/operations/{operation_id}": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/governance/policies": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/governance/policy-generation/{generation_id}": {
+   "billing": "-",
+   "role": "member",
+   "scope": "workspace"
+  },
+  "GET /api/greenlight-steward": {
+   "billing": "-",
+   "role": "perm:project.use",
+   "scope": "project"
+  },
+  "GET /api/greenlight-steward/changes": {
+   "billing": "-",
+   "role": "perm:project.use",
+   "scope": "project"
+  },
+  "GET /api/greenlight-steward/changes/{change_id}": {
+   "billing": "-",
+   "role": "perm:project.use",
+   "scope": "project"
+  },
+  "GET /api/greenlight-steward/conversations": {
+   "billing": "-",
+   "role": "perm:project.use",
+   "scope": "project"
+  },
+  "GET /api/greenlight-steward/conversations/{conversation_id}": {
+   "billing": "-",
+   "role": "perm:project.use",
+   "scope": "project"
+  },
+  "GET /api/greenlight-steward/gateways/{gateway_id}": {
+   "billing": "-",
+   "role": "perm:project.use",
+   "scope": "project"
+  },
+  "GET /api/health": {
+   "billing": "-",
+   "role": "public",
+   "scope": "hub"
+  },
+  "GET /api/identity/connections": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/identity/connections/oidc-sources": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/identity/connections/templates": {
+   "billing": "-",
+   "role": "member",
+   "scope": "workspace"
+  },
+  "GET /api/identity/connections/{kind}/{name}": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/identity/consent-portal": {
+   "billing": "-",
+   "role": "member",
+   "scope": "workspace"
+  },
+  "GET /api/identity/gateway-targets": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/identity/grants": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/identity/grants/{connection}/status": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/identity/inbound-auth/default": {
+   "billing": "-",
+   "role": "member",
+   "scope": "workspace"
+  },
+  "GET /api/inbox": {
+   "billing": "-",
+   "role": "admin",
+   "scope": "workspace"
+  },
+  "GET /api/intents": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/issues": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/issues/{issue_id}": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/jobs/{job_id}": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/knowledge-bases": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/knowledge-bases/source": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/knowledge-bases/{kb_id}": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/knowledge-bases/{kb_id}/data-sources/{ds_id}/documents": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/knowledge-bases/{kb_id}/data-sources/{ds_id}/ingestion-jobs": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/marketplace/templates": {
+   "billing": "-",
+   "role": "member",
+   "scope": "workspace"
+  },
+  "GET /api/mcp-servers/{agent_id}/reviews": {
+   "billing": "-",
+   "role": "perm:project.use",
+   "scope": "project"
+  },
+  "GET /api/mcp-servers/{agent_id}/reviews/{review_id}": {
+   "billing": "-",
+   "role": "perm:project.use",
+   "scope": "project"
+  },
+  "GET /api/me/access": {
+   "billing": "-",
+   "role": "member",
+   "scope": "hub"
+  },
+  "GET /api/me/next-steps": {
+   "billing": "-",
+   "role": "member",
+   "scope": "hub"
+  },
+  "GET /api/me/share-notices": {
+   "billing": "-",
+   "role": "member",
+   "scope": "hub"
+  },
+  "GET /api/memory/actors": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/memory/events": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/memory/extraction-jobs": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/memory/namespaces": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/memory/overview": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/memory/records": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/memory/resources": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/memory/resources/{memory_id}": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/memory/sessions": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/model-catalog": {
+   "billing": "-",
+   "role": "member",
+   "scope": "workspace"
+  },
+  "GET /api/models/defaults": {
+   "billing": "-",
+   "role": "member",
+   "scope": "hub"
+  },
+  "GET /api/models/settings": {
+   "billing": "-",
+   "role": "admin",
+   "scope": "hub"
+  },
+  "GET /api/nav/hidden-modules": {
+   "billing": "-",
+   "role": "member",
+   "scope": "hub"
+  },
+  "GET /api/network-profiles": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/network-profiles/enforcement": {
+   "billing": "-",
+   "role": "admin",
+   "scope": "workspace"
+  },
+  "GET /api/network-profiles/projects/{project_id}": {
+   "billing": "-",
+   "role": "admin",
+   "scope": "workspace"
+  },
+  "GET /api/network-profiles/settings": {
+   "billing": "-",
+   "role": "admin",
+   "scope": "workspace"
+  },
+  "GET /api/network-profiles/{profile_id}": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/observability/dashboard": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/observability/prices": {
+   "billing": "-",
+   "role": "member",
+   "scope": "workspace"
+  },
+  "GET /api/observability/sessions": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/observability/sessions/{session_id}": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/observability/sessions/{session_id}/transcript": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/observability/traces": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/observability/traces/{trace_id}": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/openapi.json": {
+   "billing": "-",
+   "role": "public",
+   "scope": "hub"
+  },
+  "GET /api/overview": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/overview/online-quality": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/overview/ttfa": {
+   "billing": "-",
+   "role": "admin",
+   "scope": "project"
+  },
+  "GET /api/projects": {
+   "billing": "-",
+   "role": "member",
+   "scope": "hub"
+  },
+  "GET /api/projects/{project_id}": {
+   "billing": "-",
+   "role": "member",
+   "scope": "hub"
+  },
+  "GET /api/projects/{project_id}/audit": {
+   "billing": "-",
+   "role": "pperm:project.audit",
+   "scope": "hub"
+  },
+  "GET /api/projects/{project_id}/audit/export": {
+   "billing": "-",
+   "role": "pperm:project.audit",
+   "scope": "hub"
+  },
+  "GET /api/projects/{project_id}/candidates": {
+   "billing": "-",
+   "role": "pperm:project.members",
+   "scope": "hub"
+  },
+  "GET /api/projects/{project_id}/cost-tags": {
+   "billing": "-",
+   "role": "member",
+   "scope": "hub"
+  },
+  "GET /api/projects/{project_id}/exports/{export_id}": {
+   "billing": "-",
+   "role": "admin",
+   "scope": "hub"
+  },
+  "GET /api/projects/{project_id}/invoke-access": {
+   "billing": "-",
+   "role": "pperm:project.use",
+   "scope": "hub"
+  },
+  "GET /api/projects/{project_id}/isolation": {
+   "billing": "-",
+   "role": "member",
+   "scope": "hub"
+  },
+  "GET /api/projects/{project_id}/isolation/agents/{agent_id}": {
+   "billing": "-",
+   "role": "member",
+   "scope": "hub"
+  },
+  "GET /api/projects/{project_id}/isolation/migration": {
+   "billing": "-",
+   "role": "member",
+   "scope": "hub"
+  },
+  "GET /api/projects/{project_id}/lifecycle": {
+   "billing": "-",
+   "role": "admin",
+   "scope": "hub"
+  },
+  "GET /api/projects/{project_id}/members": {
+   "billing": "-",
+   "role": "member",
+   "scope": "hub"
+  },
+  "GET /api/projects/{project_id}/provisioning": {
+   "billing": "-",
+   "role": "member",
+   "scope": "hub"
+  },
+  "GET /api/projects/{project_id}/quotas": {
+   "billing": "-",
+   "role": "member",
+   "scope": "hub"
+  },
+  "GET /api/projects/{project_id}/resources": {
+   "billing": "-",
+   "role": "member",
+   "scope": "hub"
+  },
+  "GET /api/projects/{project_id}/roles": {
+   "billing": "-",
+   "role": "member",
+   "scope": "hub"
+  },
+  "GET /api/projects/{project_id}/shares": {
+   "billing": "-",
+   "role": "member",
+   "scope": "hub"
+  },
+  "GET /api/projects/{project_id}/shares/options": {
+   "billing": "-",
+   "role": "pperm:project.share",
+   "scope": "hub"
+  },
+  "GET /api/projects/{project_id}/workspaces": {
+   "billing": "-",
+   "role": "member",
+   "scope": "hub"
+  },
+  "GET /api/promotions": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/promotions/{promotion_id}": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/promotions/{promotion_id}/execution": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/promotions/{promotion_id}/plan": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/refund-workshop": {
+   "billing": "-",
+   "role": "perm:project.use",
+   "scope": "project"
+  },
+  "GET /api/registry/attachables": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/registry/records": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/registry/records/discoverable": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/registry/records/search": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/registry/records/{record_id}": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/registry/records/{record_id}/live-agent-card": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/registry/skills/capabilities": {
+   "billing": "-",
+   "role": "member",
+   "scope": "workspace"
+  },
+  "GET /api/registry/sync-defaults/{job_id}": {
+   "billing": "-",
+   "role": "infra",
+   "scope": "project"
+  },
+  "GET /api/release-bundles/{bundle_id}": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/release-bundles/{bundle_id}/export": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/release-bundles/{bundle_id}/resolution": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/release-policies/{workspace_id}": {
+   "billing": "-",
+   "role": "member",
+   "scope": "workspace"
+  },
+  "GET /api/release-records": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/release-records/{record_id}": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/resource-mappings": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/role-templates": {
+   "billing": "-",
+   "role": "member",
+   "scope": "hub"
+  },
+  "GET /api/runtime-canaries": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/runtime-canaries/{canary_id}": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/scim/v2/Groups": {
+   "billing": "-",
+   "role": "public",
+   "scope": "hub"
+  },
+  "GET /api/scim/v2/Groups/{group_id}": {
+   "billing": "-",
+   "role": "public",
+   "scope": "hub"
+  },
+  "GET /api/scim/v2/ServiceProviderConfig": {
+   "billing": "-",
+   "role": "public",
+   "scope": "hub"
+  },
+  "GET /api/scim/v2/Users": {
+   "billing": "-",
+   "role": "public",
+   "scope": "hub"
+  },
+  "GET /api/scim/v2/Users/{user_id}": {
+   "billing": "-",
+   "role": "public",
+   "scope": "hub"
+  },
+  "GET /api/settings/agent-projects": {
+   "billing": "-",
+   "role": "admin",
+   "scope": "hub"
+  },
+  "GET /api/skill-lab/jobs": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/skill-lab/jobs/{job_id}": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/skill-lab/jobs/{job_id}/artifacts": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/skill-lab/jobs/{job_id}/artifacts/raw": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/skill-lab/jobs/{job_id}/diff": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/skill-lab/jobs/{job_id}/log": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/skill-lab/jobs/{job_id}/results": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/skill-lab/jobs/{job_id}/train-summary": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/skill-lab/status": {
+   "billing": "-",
+   "role": "member",
+   "scope": "workspace"
+  },
+  "GET /api/skill-lab/tasksets": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/skill-lab/tasksets/{taskset_id}": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/steward/notices": {
+   "billing": "-",
+   "role": "member",
+   "scope": "hub"
+  },
+  "GET /api/steward/pending": {
+   "billing": "-",
+   "role": "member",
+   "scope": "hub"
+  },
+  "GET /api/steward/settings": {
+   "billing": "-",
+   "role": "admin",
+   "scope": "hub"
+  },
+  "GET /api/storage-mounts": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/storage-mounts/agents/{agent_id}": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/storage-mounts/projects/{project_id}": {
+   "billing": "-",
+   "role": "admin",
+   "scope": "workspace"
+  },
+  "GET /api/storage-mounts/provision/jobs": {
+   "billing": "-",
+   "role": "admin",
+   "scope": "workspace"
+  },
+  "GET /api/storage-mounts/provision/jobs/{job_id}": {
+   "billing": "-",
+   "role": "admin",
+   "scope": "workspace"
+  },
+  "GET /api/storage-mounts/{storage_id}": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/storage-mounts/{storage_id}/usage": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/system-agents": {
+   "billing": "-",
+   "role": "member",
+   "scope": "workspace"
+  },
+  "GET /api/system/update": {
+   "billing": "-",
+   "role": "admin",
+   "scope": "hub"
+  },
+  "GET /api/system/update/{update_id}/log": {
+   "billing": "-",
+   "role": "admin",
+   "scope": "hub"
+  },
+  "GET /api/system/version": {
+   "billing": "-",
+   "role": "member",
+   "scope": "hub"
+  },
+  "GET /api/tools": {
+   "billing": "-",
+   "role": "member",
+   "scope": "workspace"
+  },
+  "GET /api/traces/{session_id}": {
+   "billing": "-",
+   "role": "member",
+   "scope": "project"
+  },
+  "GET /api/users": {
+   "billing": "-",
+   "role": "admin",
+   "scope": "hub"
+  },
+  "GET /api/users/stats": {
+   "billing": "-",
+   "role": "admin",
+   "scope": "hub"
+  },
+  "GET /api/users/{user_id}": {
+   "billing": "-",
+   "role": "admin",
+   "scope": "hub"
+  },
+  "GET /api/users/{user_id}/access": {
+   "billing": "-",
+   "role": "admin",
+   "scope": "hub"
+  },
+  "GET /api/videos": {
+   "billing": "-",
+   "role": "member",
+   "scope": "hub"
+  },
+  "GET /api/videos/manage": {
+   "billing": "-",
+   "role": "admin",
+   "scope": "hub"
+  },
+  "GET /api/videos/manage/{video_id}": {
+   "billing": "-",
+   "role": "admin",
+   "scope": "hub"
+  },
+  "GET /api/workspaces": {
+   "billing": "-",
+   "role": "member",
+   "scope": "hub"
+  },
+  "GET /api/workspaces/hub-identity": {
+   "billing": "-",
+   "role": "admin",
+   "scope": "hub"
+  },
+  "GET /api/workspaces/{workspace_id}/bootstrap": {
+   "billing": "-",
+   "role": "admin",
+   "scope": "hub"
+  },
+  "GET /api/workspaces/{workspace_id}/grants": {
+   "billing": "-",
+   "role": "admin",
+   "scope": "hub"
+  },
+  "GET /api/workspaces/{workspace_id}/role-template": {
+   "billing": "-",
+   "role": "admin",
+   "scope": "hub"
+  },
+  "GET /api/workspaces/{workspace_id}/settings/visibility": {
+   "billing": "-",
+   "role": "admin",
+   "scope": "hub"
+  },
+  "GET /share/annotate/{token}": {
+   "billing": "-",
+   "role": "public",
+   "scope": "hub"
+  },
+  "GET /share/review/{token}": {
+   "billing": "-",
+   "role": "public",
+   "scope": "hub"
+  },
+  "GET /share/{token}": {
+   "billing": "-",
+   "role": "public",
+   "scope": "hub"
+  },
+  "PATCH /api/admin/sso/providers/{provider_id}": {
+   "billing": "-",
+   "role": "admin",
+   "scope": "hub"
+  },
+  "PATCH /api/agents/{agent_id}/rules/{rule_id}": {
+   "billing": "free",
+   "role": "perm:project.write",
+   "scope": "project"
+  },
+  "PATCH /api/alerts/{rule_id}": {
+   "billing": "-",
+   "role": "admin",
+   "scope": "project"
+  },
+  "PATCH /api/apikeys/{key_id}": {
+   "billing": "-",
+   "role": "perm:project.write",
+   "scope": "project"
+  },
+  "PATCH /api/coding/repos/{repo_id}": {
+   "billing": "free",
+   "role": "perm:project.use",
+   "scope": "project"
+  },
+  "PATCH /api/departments/{department_id}": {
+   "billing": "-",
+   "role": "admin",
+   "scope": "hub"
+  },
+  "PATCH /api/eval/online/{config_id}": {
+   "billing": "free",
+   "role": "perm:project.write",
+   "scope": "project"
+  },
+  "PATCH /api/knowledge-bases/{kb_id}": {
+   "billing": "free",
+   "role": "perm:project.write",
+   "scope": "project"
+  },
+  "PATCH /api/network-profiles/{profile_id}": {
+   "billing": "-",
+   "role": "admin",
+   "scope": "workspace"
+  },
+  "PATCH /api/projects/{project_id}": {
+   "billing": "-",
+   "role": "pperm:project.members",
+   "scope": "hub"
+  },
+  "PATCH /api/scim/v2/Groups/{group_id}": {
+   "billing": "-",
+   "role": "public",
+   "scope": "hub"
+  },
+  "PATCH /api/scim/v2/Users/{user_id}": {
+   "billing": "-",
+   "role": "public",
+   "scope": "hub"
+  },
+  "PATCH /api/storage-mounts/{storage_id}": {
+   "billing": "-",
+   "role": "admin",
+   "scope": "workspace"
+  },
+  "PATCH /api/users/{user_id}": {
+   "billing": "-",
+   "role": "admin",
+   "scope": "hub"
+  },
+  "PATCH /api/workspaces/{workspace_id}": {
+   "billing": "-",
+   "role": "admin",
+   "scope": "hub"
+  },
+  "POST /api/admin/sso/providers": {
+   "billing": "-",
+   "role": "admin",
+   "scope": "hub"
+  },
+  "POST /api/admin/sso/providers/{provider_id}/saml/metadata": {
+   "billing": "-",
+   "role": "admin",
+   "scope": "hub"
+  },
+  "POST /api/admin/sso/providers/{provider_id}/saml/sp-key": {
+   "billing": "-",
+   "role": "admin",
+   "scope": "hub"
+  },
+  "POST /api/admin/sso/providers/{provider_id}/scim/token": {
+   "billing": "-",
+   "role": "admin",
+   "scope": "hub"
+  },
+  "POST /api/admin/sso/providers/{provider_id}/test": {
+   "billing": "-",
+   "role": "admin",
+   "scope": "hub"
+  },
+  "POST /api/admission/{candidate_id}/admit": {
+   "billing": "-",
+   "role": "perm:golden.admit",
+   "scope": "project"
+  },
+  "POST /api/admission/{candidate_id}/duplicate": {
+   "billing": "-",
+   "role": "perm:golden.admit",
+   "scope": "project"
+  },
+  "POST /api/admission/{candidate_id}/reject": {
+   "billing": "-",
+   "role": "perm:golden.admit",
+   "scope": "project"
+  },
+  "POST /api/agent-skills/import": {
+   "billing": "-",
+   "role": "perm:agents.deploy",
+   "scope": "project"
+  },
+  "POST /api/agents": {
+   "billing": "billable:deploy",
+   "role": "perm:agents.deploy",
+   "scope": "project"
+  },
+  "POST /api/agents/discovery/import": {
+   "billing": "free",
+   "role": "perm:agents.import",
+   "scope": "project"
+  },
+  "POST /api/agents/uploads": {
+   "billing": "free",
+   "role": "perm:agents.deploy",
+   "scope": "project"
+  },
+  "POST /api/agents/{agent_id}/channel-links": {
+   "billing": "free",
+   "role": "perm:project.write",
+   "scope": "project"
+  },
+  "POST /api/agents/{agent_id}/convert": {
+   "billing": "billable:deploy",
+   "role": "perm:agents.convert",
+   "scope": "project"
+  },
+  "POST /api/agents/{agent_id}/inbound-auth": {
+   "billing": "free",
+   "role": "perm:agents.deploy",
+   "scope": "project"
+  },
+  "POST /api/agents/{agent_id}/invoke": {
+   "billing": "billable:invoke",
+   "role": "perm:project.use",
+   "scope": "project"
+  },
+  "POST /api/agents/{agent_id}/prompt-drift/adopt": {
+   "billing": "billable:deploy",
+   "role": "perm:agents.deploy",
+   "scope": "project"
+  },
+  "POST /api/agents/{agent_id}/redeploy": {
+   "billing": "billable:deploy",
+   "role": "perm:agents.deploy",
+   "scope": "project"
+  },
+  "POST /api/agents/{agent_id}/release-bundles": {
+   "billing": "free",
+   "role": "perm:promotion.request",
+   "scope": "project"
+  },
+  "POST /api/agents/{agent_id}/release/block": {
+   "billing": "free",
+   "role": "perm:release.sign",
+   "scope": "project"
+  },
+  "POST /api/agents/{agent_id}/release/evaluate": {
+   "billing": "billable:eval",
+   "role": "perm:eval.run",
+   "scope": "project"
+  },
+  "POST /api/agents/{agent_id}/release/migrate": {
+   "billing": "free",
+   "role": "perm:release.sign",
+   "scope": "project"
+  },
+  "POST /api/agents/{agent_id}/release/rollback": {
+   "billing": "free",
+   "role": "perm:release.sign",
+   "scope": "project"
+  },
+  "POST /api/agents/{agent_id}/release/sign": {
+   "billing": "free",
+   "role": "perm:release.sign",
+   "scope": "project"
+  },
+  "POST /api/agents/{agent_id}/review-links": {
+   "billing": "free",
+   "role": "perm:project.write",
+   "scope": "project"
+  },
+  "POST /api/agents/{agent_id}/rules": {
+   "billing": "free",
+   "role": "perm:project.write",
+   "scope": "project"
+  },
+  "POST /api/agents/{agent_id}/rules/test": {
+   "billing": "free",
+   "role": "perm:project.use",
+   "scope": "project"
+  },
+  "POST /api/agents/{agent_id}/share-links": {
+   "billing": "free",
+   "role": "perm:project.write",
+   "scope": "project"
+  },
+  "POST /api/agents/{agent_id}/snapshots/{seq}/rollback": {
+   "billing": "free",
+   "role": "perm:agents.deploy",
+   "scope": "project"
+  },
+  "POST /api/agents/{agent_id}/waivers": {
+   "billing": "free",
+   "role": "perm:project.write",
+   "scope": "project"
+  },
+  "POST /api/agents/{agent_id}/watch/run": {
+   "billing": "billable:eval",
+   "role": "perm:eval.run",
+   "scope": "project"
+  },
+  "POST /api/alerts": {
+   "billing": "-",
+   "role": "admin",
+   "scope": "project"
+  },
+  "POST /api/alerts/evaluate": {
+   "billing": "-",
+   "role": "admin",
+   "scope": "project"
+  },
+  "POST /api/annotation-tasks": {
+   "billing": "-",
+   "role": "perm:criteria.manage",
+   "scope": "project"
+  },
+  "POST /api/annotation-tasks/{task_id}/adjudicate": {
+   "billing": "-",
+   "role": "perm:judge.calibrate",
+   "scope": "project"
+  },
+  "POST /api/annotation-tasks/{task_id}/decide": {
+   "billing": "-",
+   "role": "perm:judge.calibrate",
+   "scope": "project"
+  },
+  "POST /api/annotation-tasks/{task_id}/labels": {
+   "billing": "-",
+   "role": "perm:project.use",
+   "scope": "project"
+  },
+  "POST /api/annotation-tasks/{task_id}/links": {
+   "billing": "-",
+   "role": "perm:judge.calibrate",
+   "scope": "project"
+  },
+  "POST /api/announcements": {
+   "billing": "-",
+   "role": "admin",
+   "scope": "hub"
+  },
+  "POST /api/announcements/{announcement_id}/publish": {
+   "billing": "-",
+   "role": "admin",
+   "scope": "hub"
+  },
+  "POST /api/announcements/{announcement_id}/unpublish": {
+   "billing": "-",
+   "role": "admin",
+   "scope": "hub"
+  },
+  "POST /api/apikeys": {
+   "billing": "-",
+   "role": "perm:project.write",
+   "scope": "project"
+  },
+  "POST /api/apikeys/{key_id}/disable": {
+   "billing": "-",
+   "role": "perm:project.write",
+   "scope": "project"
+  },
+  "POST /api/apikeys/{key_id}/enable": {
+   "billing": "-",
+   "role": "perm:project.write",
+   "scope": "project"
+  },
+  "POST /api/assistant/architect/conversations": {
+   "billing": "free",
+   "role": "perm:project.use",
+   "scope": "project"
+  },
+  "POST /api/assistant/architect/conversations/{conversation_id}/catalog": {
+   "billing": "free",
+   "role": "perm:project.use",
+   "scope": "project"
+  },
+  "POST /api/assistant/architect/conversations/{conversation_id}/digest/regenerate": {
+   "billing": "billable:architect",
+   "role": "perm:project.use",
+   "scope": "project"
+  },
+  "POST /api/assistant/architect/conversations/{conversation_id}/evaluation-plan/materialize": {
+   "billing": "billable:architect",
+   "role": "perm:agents.deploy",
+   "scope": "project"
+  },
+  "POST /api/assistant/architect/conversations/{conversation_id}/evaluation-plan/operations/{operation_id}/lambda-revision-review": {
+   "billing": "free",
+   "role": "perm:agents.deploy",
+   "scope": "project"
+  },
+  "POST /api/assistant/architect/conversations/{conversation_id}/evaluation-plan/operations/{operation_id}/retry": {
+   "billing": "free",
+   "role": "perm:agents.deploy",
+   "scope": "project"
+  },
+  "POST /api/assistant/architect/conversations/{conversation_id}/evaluation-plan/prepare": {
+   "billing": "free",
+   "role": "perm:project.use",
+   "scope": "project"
+  },
+  "POST /api/assistant/architect/conversations/{conversation_id}/preparation/skills": {
+   "billing": "free",
+   "role": "perm:agents.deploy",
+   "scope": "project"
+  },
+  "POST /api/assistant/architect/conversations/{conversation_id}/proposal/approve": {
+   "billing": "billable:architect",
+   "role": "perm:agents.deploy",
+   "scope": "project"
+  },
+  "POST /api/assistant/architect/conversations/{conversation_id}/proposal/reject": {
+   "billing": "free",
+   "role": "perm:project.use",
+   "scope": "project"
+  },
+  "POST /api/assistant/architect/conversations/{conversation_id}/turns": {
+   "billing": "billable:architect",
+   "role": "perm:project.use",
+   "scope": "project"
+  },
+  "POST /api/auth/login": {
+   "billing": "-",
+   "role": "public",
+   "scope": "hub"
+  },
+  "POST /api/auth/logout": {
+   "billing": "-",
+   "role": "member",
+   "scope": "hub"
+  },
+  "POST /api/auth/password": {
+   "billing": "-",
+   "role": "member",
+   "scope": "hub"
+  },
+  "POST /api/auth/register": {
+   "billing": "-",
+   "role": "public",
+   "scope": "hub"
+  },
+  "POST /api/auth/saml/{provider_id}/acs": {
+   "billing": "-",
+   "role": "public",
+   "scope": "hub"
+  },
+  "POST /api/aws-context/{agent_context_id}/gateway": {
+   "billing": "billable:aws_context",
+   "role": "admin",
+   "scope": "project"
+  },
+  "POST /api/aws-context/{agent_context_id}/gateway/test": {
+   "billing": "billable:aws_context",
+   "role": "perm:project.use",
+   "scope": "project"
+  },
+  "POST /api/aws-context/{agent_context_id}/playground": {
+   "billing": "billable:aws_context",
+   "role": "perm:project.use",
+   "scope": "project"
+  },
+  "POST /api/aws-context/{agent_context_id}/schema": {
+   "billing": "billable:aws_context",
+   "role": "perm:project.use",
+   "scope": "project"
+  },
+  "POST /api/chat/{agent_id}": {
+   "billing": "billable:chat",
+   "role": "perm:project.use",
+   "scope": "project"
+  },
+  "POST /api/chat/{agent_id}/feedback": {
+   "billing": "free",
+   "role": "perm:project.use",
+   "scope": "project"
+  },
+  "POST /api/chat/{agent_id}/sessions/{session_id}/stop": {
+   "billing": "free",
+   "role": "perm:project.use",
+   "scope": "project"
+  },
+  "POST /api/chat/{agent_id}/turns/{turn_id}/stop": {
+   "billing": "free",
+   "role": "perm:project.use",
+   "scope": "project"
+  },
+  "POST /api/coding/repos": {
+   "billing": "free",
+   "role": "perm:project.use",
+   "scope": "project"
+  },
+  "POST /api/coding/repos/{repo_id}/deploy": {
+   "billing": "billable:deploy",
+   "role": "perm:agents.deploy",
+   "scope": "project"
+  },
+  "POST /api/coding/repos/{repo_id}/download": {
+   "billing": "free",
+   "role": "perm:project.use",
+   "scope": "project"
+  },
+  "POST /api/coding/repos/{repo_id}/interrupt": {
+   "billing": "free",
+   "role": "perm:project.use",
+   "scope": "project"
+  },
+  "POST /api/coding/repos/{repo_id}/turns": {
+   "billing": "billable:coding",
+   "role": "perm:project.use",
+   "scope": "project"
+  },
+  "POST /api/coding/runtime/install": {
+   "billing": "billable:deploy",
+   "role": "admin",
+   "scope": "project"
+  },
+  "POST /api/context-layer/authorize": {
+   "billing": "free",
+   "role": "perm:project.use",
+   "scope": "project"
+  },
+  "POST /api/context-layer/demo-account/reveal": {
+   "billing": "free",
+   "role": "perm:project.use",
+   "scope": "project"
+  },
+  "POST /api/context-layer/gateway/refresh": {
+   "billing": "free",
+   "role": "admin",
+   "scope": "project"
+  },
+  "POST /api/context-layer/playground": {
+   "billing": "billable:context_layer",
+   "role": "perm:project.use",
+   "scope": "project"
+  },
+  "POST /api/context-layer/revoke": {
+   "billing": "free",
+   "role": "perm:project.use",
+   "scope": "project"
+  },
+  "POST /api/conversations": {
+   "billing": "free",
+   "role": "perm:project.use",
+   "scope": "project"
+  },
+  "POST /api/conversations/{session_id}/messages": {
+   "billing": "billable:studio",
+   "role": "perm:project.use",
+   "scope": "project"
+  },
+  "POST /api/conversations/{session_id}/messages/stream": {
+   "billing": "billable:studio",
+   "role": "perm:project.use",
+   "scope": "project"
+  },
+  "POST /api/cost-tags/activate": {
+   "billing": "-",
+   "role": "admin",
+   "scope": "workspace"
+  },
+  "POST /api/cost-tags/backfill": {
+   "billing": "-",
+   "role": "admin",
+   "scope": "workspace"
+  },
+  "POST /api/criteria-sets": {
+   "billing": "-",
+   "role": "perm:criteria.manage",
+   "scope": "project"
+  },
+  "POST /api/criteria-sets/{lineage_id}/adopt-template": {
+   "billing": "-",
+   "role": "perm:criteria.manage",
+   "scope": "project"
+  },
+  "POST /api/criteria-sets/{lineage_id}/publish": {
+   "billing": "-",
+   "role": "perm:criteria.manage",
+   "scope": "project"
+  },
+  "POST /api/criteria-sets/{lineage_id}/sign": {
+   "billing": "-",
+   "role": "perm:criteria.sign",
+   "scope": "project"
+  },
+  "POST /api/criteria-sets/{lineage_id}/versions": {
+   "billing": "-",
+   "role": "perm:criteria.manage",
+   "scope": "project"
+  },
+  "POST /api/custom-tools/approvals": {
+   "billing": "-",
+   "role": "admin",
+   "scope": "project"
+  },
+  "POST /api/custom-tools/check": {
+   "billing": "-",
+   "role": "perm:project.use",
+   "scope": "project"
+  },
+  "POST /api/demos/browser": {
+   "billing": "billable:tools",
+   "role": "perm:project.write",
+   "scope": "project"
+  },
+  "POST /api/demos/code-interpreter": {
+   "billing": "billable:tools",
+   "role": "perm:project.write",
+   "scope": "project"
+  },
+  "POST /api/departments": {
+   "billing": "-",
+   "role": "admin",
+   "scope": "hub"
+  },
+  "POST /api/departments/{department_id}/archive": {
+   "billing": "-",
+   "role": "admin",
+   "scope": "hub"
+  },
+  "POST /api/departments/{department_id}/invitations": {
+   "billing": "-",
+   "role": "admin",
+   "scope": "hub"
+  },
+  "POST /api/departments/{department_id}/unarchive": {
+   "billing": "-",
+   "role": "admin",
+   "scope": "hub"
+  },
+  "POST /api/eval/datasets": {
+   "billing": "free",
+   "role": "perm:project.write",
+   "scope": "project"
+  },
+  "POST /api/eval/datasets/cloud/{cloud_id}/publish-version": {
+   "billing": "free",
+   "role": "perm:project.write",
+   "scope": "project"
+  },
+  "POST /api/eval/datasets/from-sessions": {
+   "billing": "free",
+   "role": "perm:project.write",
+   "scope": "project"
+  },
+  "POST /api/eval/datasets/upload": {
+   "billing": "free",
+   "role": "perm:project.write",
+   "scope": "project"
+  },
+  "POST /api/eval/datasets/{dataset_id}/publish-version": {
+   "billing": "free",
+   "role": "perm:project.write",
+   "scope": "project"
+  },
+  "POST /api/eval/datasets/{dataset_id}/sync-to-aws": {
+   "billing": "free",
+   "role": "perm:project.write",
+   "scope": "project"
+  },
+  "POST /api/eval/evaluators": {
+   "billing": "free",
+   "role": "perm:project.write",
+   "scope": "project"
+  },
+  "POST /api/eval/online": {
+   "billing": "billable:eval",
+   "role": "perm:eval.run",
+   "scope": "project"
+  },
+  "POST /api/eval/online/{config_id}/pause": {
+   "billing": "free",
+   "role": "perm:project.write",
+   "scope": "project"
+  },
+  "POST /api/eval/online/{config_id}/reports": {
+   "billing": "billable:eval",
+   "role": "perm:eval.run",
+   "scope": "project"
+  },
+  "POST /api/eval/online/{config_id}/resume": {
+   "billing": "billable:eval",
+   "role": "perm:eval.run",
+   "scope": "project"
+  },
+  "POST /api/eval/pipelines": {
+   "billing": "free",
+   "role": "perm:project.write",
+   "scope": "project"
+  },
+  "POST /api/eval/pipelines/preview-logs": {
+   "billing": "free",
+   "role": "perm:project.write",
+   "scope": "project"
+  },
+  "POST /api/eval/pipelines/{pipeline_id}/run": {
+   "billing": "free",
+   "role": "perm:project.write",
+   "scope": "project"
+  },
+  "POST /api/eval/runs": {
+   "billing": "billable:eval",
+   "role": "perm:eval.run",
+   "scope": "project"
+  },
+  "POST /api/eval/runs/estimate": {
+   "billing": "free",
+   "role": "perm:project.use",
+   "scope": "project"
+  },
+  "POST /api/eval/runs/{run_id}/criteria/snapshot": {
+   "billing": "free",
+   "role": "perm:eval.run",
+   "scope": "project"
+  },
+  "POST /api/eval/runs/{run_id}/recheck": {
+   "billing": "free",
+   "role": "perm:eval.run",
+   "scope": "project"
+  },
+  "POST /api/eval/runs/{run_id}/recommendations": {
+   "billing": "billable:eval",
+   "role": "perm:eval.run",
+   "scope": "project"
+  },
+  "POST /api/eval/runs/{run_id}/recommendations/{rec_id}/accept": {
+   "billing": "free",
+   "role": "perm:agents.deploy",
+   "scope": "project"
+  },
+  "POST /api/eval/runs/{run_id}/rerun": {
+   "billing": "billable:eval",
+   "role": "perm:eval.run",
+   "scope": "project"
+  },
+  "POST /api/eval/runs/{run_id}/stop": {
+   "billing": "free",
+   "role": "perm:eval.run",
+   "scope": "project"
+  },
+  "POST /api/execute": {
+   "billing": "billable:studio",
+   "role": "perm:project.use",
+   "scope": "project"
+  },
+  "POST /api/execute/stream": {
+   "billing": "billable:studio",
+   "role": "perm:project.use",
+   "scope": "project"
+  },
+  "POST /api/experiments": {
+   "billing": "free",
+   "role": "perm:project.write",
+   "scope": "project"
+  },
+  "POST /api/experiments/{exp_id}/action": {
+   "billing": "billable:experiment",
+   "role": "perm:project.write",
+   "scope": "project"
+  },
+  "POST /api/fix-code/stream": {
+   "billing": "billable:codegen",
+   "role": "perm:project.use",
+   "scope": "project"
+  },
+  "POST /api/gateway-tools/external/{target_id}/adopt": {
+   "billing": "-",
+   "role": "perm:mcp.approve",
+   "scope": "project"
+  },
+  "POST /api/gateway-tools/lambda": {
+   "billing": "-",
+   "role": "infra+perm:agents.deploy",
+   "scope": "project"
+  },
+  "POST /api/gateway-tools/unmanaged/{target_id}/adopt": {
+   "billing": "-",
+   "role": "perm:mcp.approve",
+   "scope": "project"
+  },
+  "POST /api/gateway-tools/{tool_id}/reviews/{review_id}/approve": {
+   "billing": "-",
+   "role": "perm:mcp.approve",
+   "scope": "project"
+  },
+  "POST /api/gateway-tools/{tool_id}/reviews/{review_id}/reject": {
+   "billing": "-",
+   "role": "perm:mcp.approve",
+   "scope": "project"
+  },
+  "POST /api/golden-sets": {
+   "billing": "free",
+   "role": "perm:criteria.manage",
+   "scope": "project"
+  },
+  "POST /api/golden-sets/{dataset_id}/items": {
+   "billing": "free",
+   "role": "perm:criteria.manage",
+   "scope": "project"
+  },
+  "POST /api/golden-sets/{dataset_id}/move": {
+   "billing": "free",
+   "role": "perm:criteria.manage",
+   "scope": "project"
+  },
+  "POST /api/golden-sets/{dataset_id}/retire": {
+   "billing": "free",
+   "role": "perm:criteria.manage",
+   "scope": "project"
+  },
+  "POST /api/golden-sets/{dataset_id}/seed": {
+   "billing": "free",
+   "role": "perm:golden.admit",
+   "scope": "project"
+  },
+  "POST /api/governance/gateways/{gateway_id}/engine": {
+   "billing": "free",
+   "role": "infra",
+   "scope": "project"
+  },
+  "POST /api/governance/gateways/{gateway_id}/generations": {
+   "billing": "billable:governance",
+   "role": "infra",
+   "scope": "project"
+  },
+  "POST /api/governance/gateways/{gateway_id}/guardrails/draft": {
+   "billing": "free",
+   "role": "perm:project.use",
+   "scope": "project"
+  },
+  "POST /api/governance/gateways/{gateway_id}/guardrails/validate": {
+   "billing": "free",
+   "role": "perm:project.use",
+   "scope": "project"
+  },
+  "POST /api/governance/gateways/{gateway_id}/manage": {
+   "billing": "free",
+   "role": "infra",
+   "scope": "project"
+  },
+  "POST /api/governance/gateways/{gateway_id}/mode": {
+   "billing": "free",
+   "role": "infra",
+   "scope": "project"
+  },
+  "POST /api/governance/gateways/{gateway_id}/policies": {
+   "billing": "free",
+   "role": "infra",
+   "scope": "project"
+  },
+  "POST /api/governance/gateways/{gateway_id}/policies/{policy_id}/promote": {
+   "billing": "free",
+   "role": "infra",
+   "scope": "project"
+  },
+  "POST /api/governance/gateways/{gateway_id}/policies/{policy_id}/rollback": {
+   "billing": "free",
+   "role": "infra",
+   "scope": "project"
+  },
+  "POST /api/governance/gateways/{gateway_id}/rate-limits": {
+   "billing": "free",
+   "role": "infra",
+   "scope": "project"
+  },
+  "POST /api/governance/gateways/{gateway_id}/registry-import": {
+   "billing": "free",
+   "role": "infra",
+   "scope": "project"
+  },
+  "POST /api/governance/gateways/{gateway_id}/retire-legacy-records": {
+   "billing": "free",
+   "role": "infra",
+   "scope": "project"
+  },
+  "POST /api/governance/gateways/{gateway_id}/targets/{target_id}/synchronize": {
+   "billing": "free",
+   "role": "infra",
+   "scope": "project"
+  },
+  "POST /api/governance/guardrail": {
+   "billing": "free",
+   "role": "admin",
+   "scope": "project"
+  },
+  "POST /api/governance/policy-generation": {
+   "billing": "billable:governance",
+   "role": "infra",
+   "scope": "project"
+  },
+  "POST /api/governance/policy-test": {
+   "billing": "billable:governance",
+   "role": "infra",
+   "scope": "project"
+  },
+  "POST /api/greenlight-steward/changes/{change_id}/confirm": {
+   "billing": "-",
+   "role": "perm:project.use",
+   "scope": "project"
+  },
+  "POST /api/greenlight-steward/changes/{change_id}/reject": {
+   "billing": "-",
+   "role": "perm:project.use",
+   "scope": "project"
+  },
+  "POST /api/greenlight-steward/conversations": {
+   "billing": "-",
+   "role": "perm:project.use",
+   "scope": "project"
+  },
+  "POST /api/greenlight-steward/conversations/{conversation_id}/turns": {
+   "billing": "-",
+   "role": "perm:project.use",
+   "scope": "project"
+  },
+  "POST /api/identity/connections/api-key": {
+   "billing": "-",
+   "role": "perm:identity.manage",
+   "scope": "project"
+  },
+  "POST /api/identity/connections/oauth2": {
+   "billing": "-",
+   "role": "perm:identity.manage",
+   "scope": "project"
+  },
+  "POST /api/identity/consent-portal": {
+   "billing": "-",
+   "role": "admin",
+   "scope": "project"
+  },
+  "POST /api/identity/gateway-targets": {
+   "billing": "-",
+   "role": "infra+perm:identity.manage",
+   "scope": "project"
+  },
+  "POST /api/identity/oauth/complete": {
+   "billing": "-",
+   "role": "perm:identity.grant",
+   "scope": "project"
+  },
+  "POST /api/issues": {
+   "billing": "-",
+   "role": "perm:project.write",
+   "scope": "project"
+  },
+  "POST /api/issues/sync": {
+   "billing": "-",
+   "role": "perm:project.write",
+   "scope": "project"
+  },
+  "POST /api/issues/{issue_id}/fixes": {
+   "billing": "-",
+   "role": "perm:project.write",
+   "scope": "project"
+  },
+  "POST /api/issues/{issue_id}/reopen": {
+   "billing": "-",
+   "role": "perm:project.write",
+   "scope": "project"
+  },
+  "POST /api/issues/{issue_id}/resolve": {
+   "billing": "-",
+   "role": "perm:project.write",
+   "scope": "project"
+  },
+  "POST /api/knowledge-bases": {
+   "billing": "free",
+   "role": "perm:project.write",
+   "scope": "project"
+  },
+  "POST /api/knowledge-bases/ensure-gateway": {
+   "billing": "free",
+   "role": "infra",
+   "scope": "project"
+  },
+  "POST /api/knowledge-bases/{kb_id}/data-sources": {
+   "billing": "free",
+   "role": "perm:project.write",
+   "scope": "project"
+  },
+  "POST /api/knowledge-bases/{kb_id}/data-sources/{ds_id}/sync": {
+   "billing": "billable:knowledge",
+   "role": "perm:project.write",
+   "scope": "project"
+  },
+  "POST /api/knowledge-bases/{kb_id}/files": {
+   "billing": "free",
+   "role": "perm:project.write",
+   "scope": "project"
+  },
+  "POST /api/knowledge-bases/{kb_id}/migrate-to-project": {
+   "billing": "free",
+   "role": "admin",
+   "scope": "project"
+  },
+  "POST /api/knowledge-bases/{kb_id}/migrate-to-project/finish": {
+   "billing": "free",
+   "role": "admin",
+   "scope": "project"
+  },
+  "POST /api/knowledge-bases/{kb_id}/query": {
+   "billing": "billable:knowledge",
+   "role": "perm:project.use",
+   "scope": "project"
+  },
+  "POST /api/marketplace/templates": {
+   "billing": "-",
+   "role": "infra",
+   "scope": "project"
+  },
+  "POST /api/marketplace/templates/{template_id}/use": {
+   "billing": "-",
+   "role": "perm:project.write",
+   "scope": "project"
+  },
+  "POST /api/mcp-servers/{agent_id}/health": {
+   "billing": "free",
+   "role": "perm:project.write",
+   "scope": "project"
+  },
+  "POST /api/mcp-servers/{agent_id}/policies/scaffold": {
+   "billing": "free",
+   "role": "perm:mcp.approve",
+   "scope": "project"
+  },
+  "POST /api/mcp-servers/{agent_id}/reviews/check": {
+   "billing": "free",
+   "role": "perm:project.write",
+   "scope": "project"
+  },
+  "POST /api/mcp-servers/{agent_id}/reviews/{review_id}/approve": {
+   "billing": "free",
+   "role": "perm:mcp.approve",
+   "scope": "project"
+  },
+  "POST /api/mcp-servers/{agent_id}/reviews/{review_id}/reject": {
+   "billing": "free",
+   "role": "perm:mcp.approve",
+   "scope": "project"
+  },
+  "POST /api/mcp-servers/{agent_id}/rollback": {
+   "billing": "free",
+   "role": "perm:project.use",
+   "scope": "project"
+  },
+  "POST /api/me/share-notices/{notice_id}/ack": {
+   "billing": "-",
+   "role": "member",
+   "scope": "hub"
+  },
+  "POST /api/memory/records/search": {
+   "billing": "free",
+   "role": "perm:project.use",
+   "scope": "project"
+  },
+  "POST /api/memory/resources": {
+   "billing": "free",
+   "role": "perm:memory.manage",
+   "scope": "project"
+  },
+  "POST /api/memory/resources/{memory_id}/adopt": {
+   "billing": "free",
+   "role": "admin",
+   "scope": "project"
+  },
+  "POST /api/model-probe": {
+   "billing": "billable:models_probe",
+   "role": "admin",
+   "scope": "workspace"
+  },
+  "POST /api/network-profiles": {
+   "billing": "-",
+   "role": "admin",
+   "scope": "workspace"
+  },
+  "POST /api/network-profiles/{profile_id}/check": {
+   "billing": "-",
+   "role": "admin",
+   "scope": "workspace"
+  },
+  "POST /api/network-profiles/{profile_id}/probe": {
+   "billing": "-",
+   "role": "admin",
+   "scope": "workspace"
+  },
+  "POST /api/observability/prices/refresh": {
+   "billing": "free",
+   "role": "infra",
+   "scope": "project"
+  },
+  "POST /api/observability/session-previews": {
+   "billing": "free",
+   "role": "perm:project.use",
+   "scope": "project"
+  },
+  "POST /api/observability/sessions/{session_id}/evaluate": {
+   "billing": "billable:eval",
+   "role": "perm:project.write",
+   "scope": "project"
+  },
+  "POST /api/projects": {
+   "billing": "-",
+   "role": "admin",
+   "scope": "hub"
+  },
+  "POST /api/projects/{project_id}/archive": {
+   "billing": "-",
+   "role": "admin",
+   "scope": "hub"
+  },
+  "POST /api/projects/{project_id}/delete-request": {
+   "billing": "-",
+   "role": "admin",
+   "scope": "hub"
+  },
+  "POST /api/projects/{project_id}/delete-request/cancel": {
+   "billing": "-",
+   "role": "admin",
+   "scope": "hub"
+  },
+  "POST /api/projects/{project_id}/export": {
+   "billing": "-",
+   "role": "admin",
+   "scope": "hub"
+  },
+  "POST /api/projects/{project_id}/isolation/migrate": {
+   "billing": "-",
+   "role": "admin",
+   "scope": "hub"
+  },
+  "POST /api/projects/{project_id}/isolation/migration/{run_id}/retry": {
+   "billing": "-",
+   "role": "admin",
+   "scope": "hub"
+  },
+  "POST /api/projects/{project_id}/isolation/retire": {
+   "billing": "-",
+   "role": "admin",
+   "scope": "hub"
+  },
+  "POST /api/projects/{project_id}/provision": {
+   "billing": "-",
+   "role": "admin",
+   "scope": "hub"
+  },
+  "POST /api/projects/{project_id}/purge": {
+   "billing": "-",
+   "role": "admin",
+   "scope": "hub"
+  },
+  "POST /api/projects/{project_id}/shares": {
+   "billing": "-",
+   "role": "pperm:project.share",
+   "scope": "hub"
+  },
+  "POST /api/projects/{project_id}/shares/{share_id}/approve": {
+   "billing": "-",
+   "role": "admin",
+   "scope": "hub"
+  },
+  "POST /api/projects/{project_id}/shares/{share_id}/reject": {
+   "billing": "-",
+   "role": "admin",
+   "scope": "hub"
+  },
+  "POST /api/projects/{project_id}/transfer": {
+   "billing": "-",
+   "role": "admin",
+   "scope": "hub"
+  },
+  "POST /api/projects/{project_id}/unarchive": {
+   "billing": "-",
+   "role": "admin",
+   "scope": "hub"
+  },
+  "POST /api/promotions": {
+   "billing": "free",
+   "role": "perm:promotion.request",
+   "scope": "project"
+  },
+  "POST /api/promotions/{promotion_id}/execute": {
+   "billing": "billable:deploy",
+   "role": "perm:promotion.approve",
+   "scope": "project"
+  },
+  "POST /api/promotions/{promotion_id}/review": {
+   "billing": "free",
+   "role": "perm:promotion.approve",
+   "scope": "project"
+  },
+  "POST /api/promotions/{promotion_id}/rollback": {
+   "billing": "free",
+   "role": "perm:promotion.approve",
+   "scope": "project"
+  },
+  "POST /api/registry/a2a-demo": {
+   "billing": "billable:invoke",
+   "role": "perm:project.use",
+   "scope": "project"
+  },
+  "POST /api/registry/records": {
+   "billing": "free",
+   "role": "infra",
+   "scope": "project"
+  },
+  "POST /api/registry/records/{record_id}/action": {
+   "billing": "free",
+   "role": "infra",
+   "scope": "project"
+  },
+  "POST /api/registry/records/{record_id}/reimport": {
+   "billing": "free",
+   "role": "infra",
+   "scope": "project"
+  },
+  "POST /api/registry/skills/capabilities/git-install": {
+   "billing": "free",
+   "role": "infra",
+   "scope": "project"
+  },
+  "POST /api/registry/skills/import": {
+   "billing": "free",
+   "role": "infra",
+   "scope": "project"
+  },
+  "POST /api/registry/skills/inspect": {
+   "billing": "free",
+   "role": "perm:agents.deploy",
+   "scope": "project"
+  },
+  "POST /api/registry/sync-defaults": {
+   "billing": "free",
+   "role": "infra",
+   "scope": "project"
+  },
+  "POST /api/runtime-canaries": {
+   "billing": "free",
+   "role": "perm:project.write",
+   "scope": "project"
+  },
+  "POST /api/runtime-canaries/{canary_id}/action": {
+   "billing": "billable:canary",
+   "role": "perm:project.write",
+   "scope": "project"
+  },
+  "POST /api/scim/v2/Groups": {
+   "billing": "-",
+   "role": "public",
+   "scope": "hub"
+  },
+  "POST /api/scim/v2/Users": {
+   "billing": "-",
+   "role": "public",
+   "scope": "hub"
+  },
+  "POST /api/share-links/{link_id}/revoke": {
+   "billing": "-",
+   "role": "perm:project.write",
+   "scope": "project"
+  },
+  "POST /api/skill-lab/jobs": {
+   "billing": "billable:skill_lab",
+   "role": "perm:project.write",
+   "scope": "project"
+  },
+  "POST /api/skill-lab/jobs/{job_id}/apply-expansion": {
+   "billing": "free",
+   "role": "perm:project.write",
+   "scope": "project"
+  },
+  "POST /api/skill-lab/jobs/{job_id}/cancel": {
+   "billing": "free",
+   "role": "perm:project.write",
+   "scope": "project"
+  },
+  "POST /api/skill-lab/jobs/{job_id}/import-taskset": {
+   "billing": "free",
+   "role": "perm:project.write",
+   "scope": "project"
+  },
+  "POST /api/skill-lab/jobs/{job_id}/publish": {
+   "billing": "free",
+   "role": "infra",
+   "scope": "project"
+  },
+  "POST /api/skill-lab/jobs/{job_id}/resume": {
+   "billing": "billable:skill_lab",
+   "role": "perm:project.write",
+   "scope": "project"
+  },
+  "POST /api/skill-lab/task-assets": {
+   "billing": "free",
+   "role": "perm:project.write",
+   "scope": "project"
+  },
+  "POST /api/skill-lab/tasksets": {
+   "billing": "free",
+   "role": "perm:project.write",
+   "scope": "project"
+  },
+  "POST /api/steward/notices/{notice_id}/ack": {
+   "billing": "-",
+   "role": "member",
+   "scope": "hub"
+  },
+  "POST /api/steward/pending/{pending_id}/confirm": {
+   "billing": "-",
+   "role": "member",
+   "scope": "hub"
+  },
+  "POST /api/steward/pending/{pending_id}/reject": {
+   "billing": "-",
+   "role": "member",
+   "scope": "hub"
+  },
+  "POST /api/storage-mounts": {
+   "billing": "-",
+   "role": "admin",
+   "scope": "workspace"
+  },
+  "POST /api/storage-mounts/preflight": {
+   "billing": "-",
+   "role": "perm:project.use",
+   "scope": "project"
+  },
+  "POST /api/storage-mounts/provision": {
+   "billing": "-",
+   "role": "admin",
+   "scope": "workspace"
+  },
+  "POST /api/storage-mounts/provision/plan": {
+   "billing": "-",
+   "role": "admin",
+   "scope": "workspace"
+  },
+  "POST /api/storage-mounts/{storage_id}/check": {
+   "billing": "-",
+   "role": "admin",
+   "scope": "workspace"
+  },
+  "POST /api/storage-mounts/{storage_id}/teardown": {
+   "billing": "-",
+   "role": "admin",
+   "scope": "workspace"
+  },
+  "POST /api/system-agents/{preset_key}/install": {
+   "billing": "-",
+   "role": "admin",
+   "scope": "workspace"
+  },
+  "POST /api/system-agents/{preset_key}/skill-registration": {
+   "billing": "-",
+   "role": "admin",
+   "scope": "workspace"
+  },
+  "POST /api/system/update/check": {
+   "billing": "-",
+   "role": "admin",
+   "scope": "hub"
+  },
+  "POST /api/system/update/prepare": {
+   "billing": "-",
+   "role": "admin",
+   "scope": "hub"
+  },
+  "POST /api/system/update/rollback": {
+   "billing": "-",
+   "role": "admin",
+   "scope": "hub"
+  },
+  "POST /api/system/update/{update_id}/cancel": {
+   "billing": "-",
+   "role": "admin",
+   "scope": "hub"
+  },
+  "POST /api/system/update/{update_id}/schedule": {
+   "billing": "-",
+   "role": "admin",
+   "scope": "hub"
+  },
+  "POST /api/tools/call": {
+   "billing": "billable:tools",
+   "role": "infra",
+   "scope": "project"
+  },
+  "POST /api/users": {
+   "billing": "-",
+   "role": "admin",
+   "scope": "hub"
+  },
+  "POST /api/users/bulk/projects": {
+   "billing": "-",
+   "role": "admin",
+   "scope": "hub"
+  },
+  "POST /api/users/{user_id}/sessions/revoke": {
+   "billing": "-",
+   "role": "admin",
+   "scope": "hub"
+  },
+  "POST /api/videos/manage": {
+   "billing": "-",
+   "role": "admin",
+   "scope": "hub"
+  },
+  "POST /api/videos/manage/{video_id}/publish": {
+   "billing": "-",
+   "role": "admin",
+   "scope": "hub"
+  },
+  "POST /api/videos/manage/{video_id}/unpublish": {
+   "billing": "-",
+   "role": "admin",
+   "scope": "hub"
+  },
+  "POST /api/waivers/{waiver_id}/approve": {
+   "billing": "-",
+   "role": "perm:waiver.approve",
+   "scope": "project"
+  },
+  "POST /api/waivers/{waiver_id}/reject": {
+   "billing": "-",
+   "role": "perm:waiver.approve",
+   "scope": "project"
+  },
+  "POST /api/workspaces": {
+   "billing": "-",
+   "role": "admin",
+   "scope": "hub"
+  },
+  "POST /api/workspaces/preflight": {
+   "billing": "-",
+   "role": "admin",
+   "scope": "hub"
+  },
+  "POST /api/workspaces/{workspace_id}/agent-files/repair": {
+   "billing": "-",
+   "role": "admin",
+   "scope": "hub"
+  },
+  "POST /api/workspaces/{workspace_id}/bootstrap": {
+   "billing": "-",
+   "role": "admin",
+   "scope": "hub"
+  },
+  "POST /api/workspaces/{workspace_id}/observability/repair": {
+   "billing": "-",
+   "role": "admin",
+   "scope": "hub"
+  },
+  "POST /api/workspaces/{workspace_id}/purge": {
+   "billing": "-",
+   "role": "admin",
+   "scope": "hub"
+  },
+  "POST /share/annotate/{token}/label": {
+   "billing": "-",
+   "role": "public",
+   "scope": "hub"
+  },
+  "POST /share/channels/{platform}/{token}": {
+   "billing": "-",
+   "role": "public",
+   "scope": "hub"
+  },
+  "POST /share/review/{token}/rate": {
+   "billing": "-",
+   "role": "public",
+   "scope": "hub"
+  },
+  "POST /share/{token}/chat": {
+   "billing": "-",
+   "role": "public",
+   "scope": "hub"
+  },
+  "POST /share/{token}/feedback": {
+   "billing": "-",
+   "role": "public",
+   "scope": "hub"
+  },
+  "PUT /api/admin/sso/providers/{provider_id}/mappings": {
+   "billing": "-",
+   "role": "admin",
+   "scope": "hub"
+  },
+  "PUT /api/admin/sso/settings": {
+   "billing": "-",
+   "role": "admin",
+   "scope": "hub"
+  },
+  "PUT /api/agents/{agent_id}/rules-enabled": {
+   "billing": "free",
+   "role": "perm:project.write",
+   "scope": "project"
+  },
+  "PUT /api/agents/{agent_id}/rules-order": {
+   "billing": "free",
+   "role": "perm:project.write",
+   "scope": "project"
+  },
+  "PUT /api/agents/{agent_id}/watch": {
+   "billing": "free",
+   "role": "perm:criteria.manage",
+   "scope": "project"
+  },
+  "PUT /api/announcements/{announcement_id}": {
+   "billing": "-",
+   "role": "admin",
+   "scope": "hub"
+  },
+  "PUT /api/assistant/architect/conversations/{conversation_id}/evaluation-plan": {
+   "billing": "free",
+   "role": "perm:project.use",
+   "scope": "project"
+  },
+  "PUT /api/assistant/architect/conversations/{conversation_id}/preparation": {
+   "billing": "free",
+   "role": "perm:project.use",
+   "scope": "project"
+  },
+  "PUT /api/assistant/architect/conversations/{conversation_id}/proposal": {
+   "billing": "free",
+   "role": "perm:project.use",
+   "scope": "project"
+  },
+  "PUT /api/assistant/architect/conversations/{conversation_id}/sharing": {
+   "billing": "free",
+   "role": "perm:project.use",
+   "scope": "project"
+  },
+  "PUT /api/coding/repos/{repo_id}/file": {
+   "billing": "free",
+   "role": "perm:project.use",
+   "scope": "project"
+  },
+  "PUT /api/context-layer": {
+   "billing": "free",
+   "role": "admin",
+   "scope": "project"
+  },
+  "PUT /api/context-layer/gateway": {
+   "billing": "free",
+   "role": "admin",
+   "scope": "project"
+  },
+  "PUT /api/conversations/{session_id}/code": {
+   "billing": "free",
+   "role": "perm:project.use",
+   "scope": "project"
+  },
+  "PUT /api/criteria-sets/{lineage_id}": {
+   "billing": "-",
+   "role": "perm:criteria.manage",
+   "scope": "project"
+  },
+  "PUT /api/custom-tools/sandbox": {
+   "billing": "-",
+   "role": "admin",
+   "scope": "workspace"
+  },
+  "PUT /api/departments/{department_id}/admins": {
+   "billing": "-",
+   "role": "admin",
+   "scope": "hub"
+  },
+  "PUT /api/departments/{department_id}/budget": {
+   "billing": "-",
+   "role": "admin",
+   "scope": "hub"
+  },
+  "PUT /api/departments/{department_id}/workspaces": {
+   "billing": "-",
+   "role": "admin",
+   "scope": "hub"
+  },
+  "PUT /api/eval/datasets/{dataset_id}": {
+   "billing": "free",
+   "role": "perm:project.write",
+   "scope": "project"
+  },
+  "PUT /api/eval/evaluators/{evaluator_id}": {
+   "billing": "free",
+   "role": "perm:project.write",
+   "scope": "project"
+  },
+  "PUT /api/eval/pipelines/{pipeline_id}": {
+   "billing": "free",
+   "role": "perm:project.write",
+   "scope": "project"
+  },
+  "PUT /api/eval/runs/{run_id}/recommendations/{rec_id}/edit": {
+   "billing": "free",
+   "role": "perm:eval.run",
+   "scope": "project"
+  },
+  "PUT /api/governance/gateways/{gateway_id}/guardrail-providers/{provider_id}": {
+   "billing": "free",
+   "role": "admin",
+   "scope": "project"
+  },
+  "PUT /api/governance/gateways/{gateway_id}/policies/{policy_id}": {
+   "billing": "free",
+   "role": "infra",
+   "scope": "project"
+  },
+  "PUT /api/governance/gateways/{gateway_id}/rate-limits/{rate_limit_id}": {
+   "billing": "free",
+   "role": "infra",
+   "scope": "project"
+  },
+  "PUT /api/identity/inbound-auth/default": {
+   "billing": "-",
+   "role": "infra+perm:identity.manage",
+   "scope": "project"
+  },
+  "PUT /api/memory/resources/{memory_id}": {
+   "billing": "free",
+   "role": "perm:memory.manage",
+   "scope": "project"
+  },
+  "PUT /api/models/settings/{field}": {
+   "billing": "-",
+   "role": "admin",
+   "scope": "hub"
+  },
+  "PUT /api/nav/hidden-modules": {
+   "billing": "-",
+   "role": "admin",
+   "scope": "hub"
+  },
+  "PUT /api/network-profiles/projects/{project_id}": {
+   "billing": "-",
+   "role": "admin",
+   "scope": "workspace"
+  },
+  "PUT /api/network-profiles/settings": {
+   "billing": "-",
+   "role": "admin",
+   "scope": "workspace"
+  },
+  "PUT /api/projects/{project_id}/budget": {
+   "billing": "-",
+   "role": "admin",
+   "scope": "hub"
+  },
+  "PUT /api/projects/{project_id}/budget-basis": {
+   "billing": "-",
+   "role": "admin",
+   "scope": "hub"
+  },
+  "PUT /api/projects/{project_id}/cost-tags": {
+   "billing": "-",
+   "role": "pperm:project.members",
+   "scope": "hub"
+  },
+  "PUT /api/projects/{project_id}/isolation": {
+   "billing": "-",
+   "role": "admin",
+   "scope": "hub"
+  },
+  "PUT /api/projects/{project_id}/members": {
+   "billing": "-",
+   "role": "pperm:project.members",
+   "scope": "hub"
+  },
+  "PUT /api/projects/{project_id}/quotas": {
+   "billing": "-",
+   "role": "admin",
+   "scope": "hub"
+  },
+  "PUT /api/projects/{project_id}/roles/{role_key}": {
+   "billing": "-",
+   "role": "pperm:project.members",
+   "scope": "hub"
+  },
+  "PUT /api/projects/{project_id}/workspaces": {
+   "billing": "-",
+   "role": "admin",
+   "scope": "hub"
+  },
+  "PUT /api/registry/records/{record_id}": {
+   "billing": "free",
+   "role": "infra",
+   "scope": "project"
+  },
+  "PUT /api/release-policies/{workspace_id}": {
+   "billing": "-",
+   "role": "admin",
+   "scope": "workspace"
+  },
+  "PUT /api/resource-mappings/{kind}/{name}": {
+   "billing": "-",
+   "role": "perm:promotion.approve",
+   "scope": "project"
+  },
+  "PUT /api/scim/v2/Groups/{group_id}": {
+   "billing": "-",
+   "role": "public",
+   "scope": "hub"
+  },
+  "PUT /api/scim/v2/Users/{user_id}": {
+   "billing": "-",
+   "role": "public",
+   "scope": "hub"
+  },
+  "PUT /api/settings/agent-projects": {
+   "billing": "-",
+   "role": "admin",
+   "scope": "hub"
+  },
+  "PUT /api/skill-lab/tasksets/{taskset_id}": {
+   "billing": "free",
+   "role": "perm:project.write",
+   "scope": "project"
+  },
+  "PUT /api/steward/settings": {
+   "billing": "-",
+   "role": "admin",
+   "scope": "hub"
+  },
+  "PUT /api/storage-mounts/projects/{project_id}": {
+   "billing": "-",
+   "role": "admin",
+   "scope": "workspace"
+  },
+  "PUT /api/videos/manage/{video_id}": {
+   "billing": "-",
+   "role": "admin",
+   "scope": "hub"
+  },
+  "PUT /api/workspaces/{workspace_id}/grants": {
+   "billing": "-",
+   "role": "admin",
+   "scope": "hub"
+  },
+  "PUT /api/workspaces/{workspace_id}/settings/visibility": {
+   "billing": "-",
+   "role": "admin",
+   "scope": "hub"
+  }
+ }
+}

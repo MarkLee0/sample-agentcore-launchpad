@@ -1,0 +1,35 @@
+[Unit]
+Description=Launchpad Platform and Agent-DLC MCP server
+After=network-online.target launchpad-backend.service
+Wants=launchpad-backend.service
+
+[Service]
+User=launchpad-mcp
+Group=launchpad-mcp
+EnvironmentFile=/etc/launchpad-mcp.env
+ExecStart=/home/ubuntu/agentcore_launchpad/mcp-server/.venv/bin/launchpad-mcp
+Restart=on-failure
+RestartSec=5
+
+# Least privilege: it only ever talks to the backend on loopback (and nginx to it).
+# No AWS metadata endpoint, so it can never borrow the host role's credentials.
+IPAddressAllow=localhost
+IPAddressDeny=any
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/var/lib/launchpad-mcp
+# the ledger and the console's own secrets are none of its business
+InaccessiblePaths=-/home/ubuntu/agentcore_launchpad/data -/etc/launchpad-auth.env -/home/ubuntu/agentcore_launchpad/config
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+CapabilityBoundingSet=
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target
