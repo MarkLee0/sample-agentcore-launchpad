@@ -4,9 +4,10 @@
   /mcp/adlc      launchpad-adlc      Agent-DLC evaluation, calibration, gate, and release
   /mcp           alias of /mcp/adlc  kept for compatibility
 
-An ASGI guard runs first on every request: bearer token, configurable identity headers,
-and optional tenant -> department mapping; refusals are audited and answered with
-401/403/413. Stateless HTTP: every request carries its token and identity.
+An ASGI guard runs first on every request: ``/healthz``, the OAuth / PAT endpoints
+(``oauth.py``), and for the MCP entries the bearer token (``identity.py``). A missing or
+bad token is audited and answered 401 with an RFC 9728 ``WWW-Authenticate`` pointer.
+Stateless HTTP: every request carries its token.
 """
 
 import json
@@ -21,15 +22,15 @@ from mcp.server.lowlevel import Server
 from mcp.server.streamable_http_manager import StreamableHTTPSessionManager
 from mcp.server.transport_security import TransportSecuritySettings
 
-from launchpad_mcp import catalog, config, directory, engine, handlers
-from launchpad_mcp.assertion import Signer
+from launchpad_mcp import catalog, config, engine, handlers, people
+from launchpad_mcp.assertion import Signer, person_claims
 from launchpad_mcp.audit import AuditLog, Trail
 from launchpad_mcp.backend import Backend, BackendError
-from launchpad_mcp.config import TenantMap
-from launchpad_mcp.directory import Directory
-from launchpad_mcp.identity import AccessDenied, Caller, check_bearer, resolve_caller
+from launchpad_mcp.identity import AccessDenied, Caller, authenticate
+from launchpad_mcp.oauth import OAuth
 from launchpad_mcp.openapi import OpenApi
 from launchpad_mcp.store import Store
+from launchpad_mcp.tokens import AuthStore
 
 INSTRUCTIONS = {
     catalog.PLATFORM: (
@@ -54,19 +55,12 @@ ENTRIES = {
 }
 
 
-class _BodyTooLarge(Exception):
-    pass
-
-
 class Guard:
-    def __init__(
-        self,
-        app: Any,
-        settings: config.Settings,
-        tenants: TenantMap | None,
-        audit: AuditLog,
-    ):
-        self.app, self.settings, self.tenants, self.audit = app, settings, tenants, audit
+    def __init__(self, app: Any, settings: config.Settings, auth: AuthStore, oauth: OAuth,
+                 audit: AuditLog):
+        self.app, self.settings, self.auth, self.oauth, self.audit = (
+            app, settings, auth, oauth, audit
+        )
 
     async def __call__(self, scope: dict, receive: Callable, send: Callable) -> None:
         if scope["type"] != "http":
@@ -76,123 +70,36 @@ class Guard:
         if path == "/healthz":
             await _json(send, 200, {"ok": True})
             return
+        if self.oauth.handles(path):
+            await self.oauth(scope, receive, send)
+            return
+        if path.rstrip("/") not in ENTRIES:
+            await _json(send, 404, {"error": "not_found"})
+            return
         headers = {
             k.decode("latin-1").lower(): v.decode("latin-1")
             for k, v in scope.get("headers") or []
         }
-        tid = None
-        user_h = self.settings.user_header.lower()
-        tenant_h = self.settings.tenant_header.lower()
-        email_h = self.settings.email_header.lower()
+        authorization = headers.get("authorization")
         try:
-            tid = check_bearer(self.settings, headers.get("authorization"))
-            if not headers.get(user_h) and not headers.get(tenant_h):
-                # MCP standardizes only the bearer token on every request: a gateway runs
-                # the handshake and tool discovery without an end user, and adds identity
-                # headers when a user invokes a tool.
-                body = await _body(receive, self.settings.max_upload_bytes * 2)
-                if _needs_identity(body):
-                    raise AccessDenied(
-                        "identity.missing", f"{self.settings.user_header} is required"
-                    )
-                scope.setdefault("state", {})["caller"] = None
-                await self.app(scope, _replay(body, receive), send)
-                return
-            caller = resolve_caller(self.settings, self.tenants, tid, headers)
-        except _BodyTooLarge:
-            self.audit.refused(
-                tid,
-                headers,
-                "request.too_large",
-                path,
-                user_header=user_h,
-                tenant_header=tenant_h,
-                email_header=email_h,
-            )
-            await _json(
-                send,
-                413,
-                {
-                    "error": "request.too_large",
-                    "message": "Request body exceeds maximum allowed size",
-                },
-            )
-            return
+            caller = authenticate(self.settings, self.auth, authorization, path)
         except AccessDenied as exc:
-            self.audit.refused(
-                tid,
-                headers,
-                exc.code,
-                path,
-                user_header=user_h,
-                tenant_header=tenant_h,
-                email_header=email_h,
-            )
-            await _json(
-                send,
-                401 if exc.code.startswith("auth.") else 403,
-                {"error": exc.code, "message": exc.message},
-            )
+            self.audit.refused(exc.token_id, exc.code, path)
+            challenge = f'Bearer resource_metadata="{self.oauth.resource_metadata_url(path)}"'
+            if exc.code != "auth.missing_token":
+                challenge += ', error="invalid_token"'
+            await _json(send, 401, {"error": exc.code, "message": exc.message},
+                        {"www-authenticate": challenge})
             return
         scope.setdefault("state", {})["caller"] = caller
         await self.app(scope, receive, send)
 
 
-# JSON-RPC methods that carry no user action: lifecycle, liveness, and discovery.
-ANONYMOUS_METHODS = frozenset({"initialize", "ping", "tools/list"})
-
-
-def _needs_identity(body: bytes) -> bool:
-    """True unless every message is lifecycle / discovery (or a notification).
-    A GET / DELETE without a body has nothing to act on."""
-    if not body.strip():
-        return False
-    try:
-        doc = json.loads(body)
-    except ValueError:
-        return True
-    messages = doc if isinstance(doc, list) else [doc]
-    for m in messages:
-        method = m.get("method") if isinstance(m, dict) else None
-        if not isinstance(method, str):
-            return True
-        if method not in ANONYMOUS_METHODS and not method.startswith("notifications/"):
-            return True
-    return False
-
-
-async def _body(receive: Callable, limit: int) -> bytes:
-    """Read the full request body up to ``limit`` bytes, or raise ``_BodyTooLarge``."""
-    buf = bytearray()
-    more = True
-    while more:
-        msg = await receive()
-        if msg.get("type") == "http.disconnect":
-            break
-        chunk = msg.get("body", b"")
-        if len(buf) + len(chunk) > limit:
-            raise _BodyTooLarge()
-        buf.extend(chunk)
-        more = bool(msg.get("more_body", False))
-    return bytes(buf)
-
-
-def _replay(body: bytes, receive: Callable) -> Callable:
-    """Replay the already-read body once, then delegate to the real receive channel."""
-    sent = False
-
-    async def replay() -> dict:
-        nonlocal sent
-        if not sent:
-            sent = True
-            return {"type": "http.request", "body": body, "more_body": False}
-        return await receive()
-
-    return replay
-
-
-async def _json(send: Callable, status: int, body: dict[str, Any]) -> None:
+async def _json(
+    send: Callable, status: int, body: dict[str, Any], headers: dict[str, str] | None = None
+) -> None:
     data = json.dumps(body).encode()
+    raw = [(k.encode(), v.encode()) for k, v in (headers or {}).items()]
     await send(
         {
             "type": "http.response.start",
@@ -200,6 +107,7 @@ async def _json(send: Callable, status: int, body: dict[str, Any]) -> None:
             "headers": [
                 (b"content-type", b"application/json"),
                 (b"content-length", str(len(data)).encode()),
+                *raw,
             ],
         }
     )
@@ -212,62 +120,36 @@ class App:
     def __init__(self, settings: config.Settings, backend: Backend | None = None):
         self.settings = settings
         self.audit = AuditLog(settings.audit_file)
-        self.tenants = TenantMap(settings.tenants_file) if settings.tenants_file else None
-        self.directory = Directory(settings.directory_file, settings.idp_id)
         self.store = Store(settings.store_file)
-        signer = (
-            Signer(settings.assertion_key_file, settings.assertion_kid, settings.idp_id)
-            if settings.assertion_key_file
-            else None
-        )
+        self.auth = AuthStore(settings.store_file)
         self.backend = backend or Backend(
-            settings.backend_url,
-            settings.service_user,
-            settings.service_password,
-            signer=signer,
+            settings.backend_url, Signer(settings.assertion_key_file, settings.assertion_kid)
         )
-        self._openapi: OpenApi | None = None
+        self.oauth = OAuth(settings, self.auth, self.backend, self.audit)
+        self._openapi = OpenApi(_openapi_snapshot())
 
     async def openapi(self) -> OpenApi:
-        if self._openapi is None or not self._openapi.doc:
-            try:
-                self._openapi = OpenApi(await self.backend.openapi())
-            except Exception:  # noqa: BLE001 - assertion mode has no session for live openapi
-                self._openapi = OpenApi(_openapi_snapshot())
         return self._openapi
 
     async def session(
         self, server: Server, entry: str, tool: str, args: dict[str, Any]
     ) -> engine.Session:
         caller: Caller | None = getattr(server.request_context.request.state, "caller", None)
-        if caller is None:
-            raise engine.ToolRefusal(
-                f"Caller identity ({self.settings.user_header}) is required for tool calls."
-            )
+        if caller is None:  # the guard never lets an unauthenticated request this far
+            raise engine.ToolRefusal("A signed-in caller is required for tool calls.")
         who = {
             "token_id": caller.token_id,
-            "user_id": caller.user_id,
-            "tenant_id": caller.tenant_id or None,
-            "email": caller.email,
-            "department_id": caller.department_id,
+            "token_kind": caller.token_kind,
+            "client_id": caller.client_id,
+            "uid": caller.uid,
+            "username": caller.username,
             "workspace": caller.workspace,
             "entry": entry,
         }
-        trail = Trail(tool, args, who)
-        if self.backend.signer is not None:
-            # Backend resolves the live person and MCP-narrowed permissions directly.
-            person, reason = await directory.from_backend(
-                self.backend, trail, caller.workspace
-            )
-        else:
-            person, reason = self.directory.lookup(caller.user_id)
-        projects = person.projects_for(caller.tenant, caller.workspace) if person else []
-        who.update(
-            {
-                "person_id": person.user_id if person else None,
-                "person": person.username if person else None,
-            }
-        )
+        trail = Trail(tool, args, who, person=person_claims(caller.identity))
+        person, reason = await people.from_backend(self.backend, trail, caller.workspace)
+        projects = person.projects_for(caller.workspace) if person else []
+        who["person"] = person.username if person else None
         return engine.Session(
             self.settings,
             self.backend,
@@ -342,8 +224,8 @@ class App:
 
 
 def _openapi_snapshot() -> dict[str, Any] | None:
-    """Committed OpenAPI snapshot (``scripts/gen_openapi.py``): in assertion mode the
-    server has no console session to fetch ``/api/openapi.json`` live."""
+    """Committed OpenAPI snapshot (``scripts/gen_openapi.py``): the server has no console
+    session of its own to fetch ``/api/openapi.json`` live."""
     path = Path(catalog.__file__).parent / "data/openapi.json"
     return json.loads(path.read_text("utf-8")) if path.exists() else None
 
@@ -397,7 +279,7 @@ def build(settings: config.Settings, backend: Backend | None = None) -> tuple[An
         await ctx.__aexit__(None, None, None)
         await send({"type": "lifespan.shutdown.complete"})
 
-    return Guard(router, settings, app.tenants, app.audit), app
+    return Guard(router, settings, app.auth, app.oauth, app.audit), app
 
 
 def main() -> None:

@@ -1,14 +1,16 @@
 #!/usr/bin/env bash
-# Enable or disable Ed25519 user assertions (assertion.py <-> backend services/mcp_assertion.py).
-# Root, idempotent; the private key is generated on-host and never printed.
-#   sudo bash mcp-server/deploy/assertion-setup.sh <console SSO provider id>     # enable
-#   sudo bash mcp-server/deploy/assertion-setup.sh --off                         # roll back
+# Set up the Ed25519 key the MCP server signs user assertions and sign-in exchanges with
+# (assertion.py <-> backend services/mcp_assertion.py and the mcp-authorize routes).
+# Root, idempotent; the private key is generated on-host and never printed. Run after
+# install.sh (it reads LAUNCHPAD_MCP_PUBLIC_URL from /etc/launchpad-mcp.env):
+#   sudo bash mcp-server/deploy/assertion-setup.sh [<console SSO provider id> ...]
 #
-# Enable: Ed25519 key -> /etc/launchpad-mcp/assertion.key (root:launchpad-mcp 0640);
-#   its public half -> backend EnvironmentFile /etc/launchpad-backend-mcp.env;
-#   nginx strips X-Launchpad-Assertion on public /api traffic; backend, then MCP restart.
-# Off: MCP stops signing and falls back to the service account; backend keeps accepting
-#   assertions until its key line is removed (nothing signs any longer).
+# Ed25519 key -> /etc/launchpad-mcp/assertion.key (root:launchpad-mcp 0640);
+#   its public half, the SSO providers whose people may be named, and the sign-in
+#   hand-off return URL (<public-url>/mcp/oauth/callback) -> backend EnvironmentFile
+#   /etc/launchpad-backend-mcp.env; nginx strips X-Launchpad-Assertion on public /api
+#   traffic; backend, then MCP restart. Local console accounts need no provider id.
+# There is no fallback mode: to take MCP offline, `systemctl disable --now launchpad-mcp`.
 set -Eeuo pipefail
 APP=/home/ubuntu/agentcore_launchpad
 MCP_ENV=/etc/launchpad-mcp.env
@@ -26,13 +28,13 @@ wait_health() {
   echo "not healthy: $1" >&2; return 1
 }
 
-if [ "${1:-}" = "--off" ]; then
-  sed -i '/^LAUNCHPAD_MCP_ASSERTION_KEY_FILE=/d' "$MCP_ENV"
-  systemctl restart launchpad-mcp && wait_health http://127.0.0.1:8100/healthz
-  log "MCP rolled back to legacy service-account mode"; exit 0
-fi
-IDP="${1:?usage: assertion-setup.sh <sso-provider-id> | --off}"
-[[ "$IDP" =~ ^[a-z0-9-]{3,32}$ ]] || { echo "bad provider id" >&2; exit 64; }
+PUBLIC_URL="$(sed -n 's/^LAUNCHPAD_MCP_PUBLIC_URL=//p' "$MCP_ENV")"
+[[ "$PUBLIC_URL" =~ ^https://[^/]+$ ]] || { echo "run install.sh first (no public URL)" >&2; exit 64; }
+IDPS=""
+for IDP in "$@"; do
+  [[ "$IDP" =~ ^[a-z0-9-]{3,32}$ ]] || { echo "bad provider id: $IDP" >&2; exit 64; }
+  IDPS="${IDPS:+$IDPS,}\"$IDP\""
+done
 
 if [ ! -f "$KEY" ]; then
   log "new Ed25519 key"
@@ -44,10 +46,10 @@ PUB_DER="$(openssl pkey -in "$KEY" -pubout -outform DER | base64 -w0)"
 KID="$(echo "$PUB_DER" | base64 -d | sha256sum | cut -c1-12)"
 PUB="$(echo "$PUB_DER" | base64 -d | tail -c 32 | base64 -w0 | tr '+/' '-_' | tr -d '=')"
 
-log "backend accepts kid $KID for provider $IDP"
+log "backend accepts kid $KID (SSO providers: [${IDPS}])"
 umask 077
-printf 'LAUNCHPAD_MCP_ASSERTION_KEYS={"%s":"%s"}\nLAUNCHPAD_MCP_ASSERTION_IDPS=["%s"]\n' \
-  "$KID" "$PUB" "$IDP" >"$BE_ENV"
+printf 'LAUNCHPAD_MCP_ASSERTION_KEYS={"%s":"%s"}\nLAUNCHPAD_MCP_ASSERTION_IDPS=[%s]\nLAUNCHPAD_MCP_AUTHORIZE_REDIRECT_URIS=["%s/mcp/oauth/callback"]\n' \
+  "$KID" "$PUB" "$IDPS" "$PUBLIC_URL" >"$BE_ENV"
 chmod 0600 "$BE_ENV"
 install -d -m 0755 "$(dirname "$DROP")"
 printf '[Service]\nEnvironmentFile=%s\n' "$BE_ENV" >"$DROP"; chmod 0644 "$DROP"
@@ -69,7 +71,6 @@ systemctl restart launchpad-backend && wait_health http://127.0.0.1:8000/api/hea
 
 set_key LAUNCHPAD_MCP_ASSERTION_KEY_FILE "$KEY"
 set_key LAUNCHPAD_MCP_ASSERTION_KID "$KID"
-set_key LAUNCHPAD_MCP_IDP_ID "$IDP"
 chmod 0600 "$MCP_ENV"
 systemctl restart launchpad-mcp && wait_health http://127.0.0.1:8100/healthz
 code="$(curl -s -o /dev/null -w '%{http_code}' -H 'X-Launchpad-Assertion: x.y.z' http://127.0.0.1/api/me/access)"

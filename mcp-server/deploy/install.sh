@@ -1,36 +1,36 @@
 #!/usr/bin/env bash
 # Install / upgrade the Launchpad MCP server on the Launchpad host (idempotent).
 # Run as root from the checkout:
-#   sudo bash mcp-server/deploy/install.sh <console-url> [<console SSO provider id>]
+#   sudo bash mcp-server/deploy/install.sh <public-url> <console-url>
 #
-# After installation, run `deploy/assertion-setup.sh <sso-provider-id>` to enable
-# Ed25519 per-user assertions (the recommended authentication mode).
+# <public-url> is the MCP server's own base URL (https://host, no path): the OAuth
+# issuer and the audience of every token. <console-url> is the console as a browser
+# sees it. Usually both are the same origin behind one nginx.
+#
+# Then run `deploy/assertion-setup.sh [<sso-provider-id>]` once: it creates the Ed25519
+# key the server signs with and tells the backend to trust it; the server does not
+# start without that key.
 #
 # What this script sets up:
 #   * system user `launchpad-mcp` -- the server never runs as `ubuntu` or root;
-#   * /etc/launchpad-mcp.env (0600, root): caller bearer token (and optional fallback
-#     service-account credentials), generated here and never printed;
-#   * /etc/launchpad-mcp/tenants.json: optional tenant_id -> department_id map. Starts
-#     empty when enabled, refusing unknown tenants until `python -m launchpad_mcp.tenants`
-#     imports a CSV (or unset LAUNCHPAD_MCP_TENANTS_FILE for single-tenant mode);
-#   * launchpad-mcp.service (hardened, loopback only, no AWS metadata access) and
-#     launchpad-mcp-sync.timer (root, every 5 min: optional membership CSV + directory);
-#   * nginx `location /mcp` proxying /mcp/platform, /mcp/adlc, and /mcp to 127.0.0.1:8100.
+#   * /etc/launchpad-mcp.env (0600, root): non-secret settings (no shared secret exists:
+#     callers sign in through OAuth or use personal access tokens);
+#   * launchpad-mcp.service (hardened, loopback only, no AWS metadata access);
+#   * nginx `location /mcp` and `location /.well-known/oauth-` proxying to 127.0.0.1:8100.
 set -Eeuo pipefail
 
-CONSOLE_URL="${1:?usage: install.sh <console-url> [<sso-provider-id>]}"
-IDP_ID="${2:-}"
+PUBLIC_URL="${1:?usage: install.sh <public-url> <console-url>}"
+CONSOLE_URL="${2:?usage: install.sh <public-url> <console-url>}"
 APP=/home/ubuntu/agentcore_launchpad
 MCP_DIR=$APP/mcp-server
 ENV_FILE=/etc/launchpad-mcp.env
-TENANTS=/etc/launchpad-mcp/tenants.json
 STATE=/var/lib/launchpad-mcp
-SVC_USER=mcp-svc
 UPATH=/usr/local/bin:/usr/bin:/usr/sbin:/bin:/sbin
 log() { echo "-- $*"; }
 
 [ "$(id -u)" = 0 ] || { echo "run as root" >&2; exit 64; }
 [ -d "$MCP_DIR" ] || { echo "$MCP_DIR missing: pull the code first" >&2; exit 64; }
+[[ "$PUBLIC_URL" =~ ^https://[^/]+$ ]] || { echo "public-url must be https://host" >&2; exit 64; }
 
 log "dependencies (uv sync --frozen --no-dev, as ubuntu)"
 runuser -u ubuntu -- env HOME=/home/ubuntu PATH="$UPATH" \
@@ -40,55 +40,50 @@ log "system user and directories"
 id launchpad-mcp >/dev/null 2>&1 || useradd --system --no-create-home --shell /usr/sbin/nologin launchpad-mcp
 install -d -o launchpad-mcp -g launchpad-mcp -m 0750 "$STATE"
 install -d -o root -g launchpad-mcp -m 0750 /etc/launchpad-mcp
-[ -f "$TENANTS" ] || { echo '{}' >"$TENANTS"; chown root:launchpad-mcp "$TENANTS"; chmod 0640 "$TENANTS"; }
 
-if [ ! -f "$ENV_FILE" ]; then
-  log "secrets + fallback service account $SVC_USER"
-  TOKEN="$(openssl rand -hex 32)"
-  SVC_PASSWORD="$(openssl rand -base64 33 | tr -d '\n/+=' | cut -c1-40)"
-  # shellcheck disable=SC1091
-  . /etc/launchpad-auth.env
-  JAR="$(mktemp)"; trap 'rm -f "$JAR"' EXIT
-  curl -fsS -c "$JAR" -H 'Content-Type: application/json' http://127.0.0.1:8000/api/auth/login \
-    -d "$(jq -n --arg u "$LAUNCHPAD_AUTH_USERNAME" --arg p "$LAUNCHPAD_AUTH_PASSWORD" '{username:$u,password:$p}')" >/dev/null
-  curl -fsS -b "$JAR" -H 'Content-Type: application/json' http://127.0.0.1:8000/api/users \
-    -d "$(jq -n --arg u "$SVC_USER" --arg p "$SVC_PASSWORD" \
-      '{username:$u,email:"mcp-svc@launchpad.local",password:$p,role:"member",workspaces:["default"],never_expires:true}')" >/dev/null
-  umask 077
-  printf 'LAUNCHPAD_MCP_TOKENS=%s\nLAUNCHPAD_MCP_SERVICE_USER=%s\nLAUNCHPAD_MCP_SERVICE_PASSWORD=%s\n' \
-    "$TOKEN" "$SVC_USER" "$SVC_PASSWORD" >"$ENV_FILE"
-fi
+[ -f "$ENV_FILE" ] || ( umask 077; : >"$ENV_FILE" )
 set_key() {  # add or replace one non-secret key
   local k="$1" v="$2"
   if grep -q "^$k=" "$ENV_FILE"; then sed -i "s|^$k=.*|$k=$v|" "$ENV_FILE"; else echo "$k=$v" >>"$ENV_FILE"; fi
 }
+set_key LAUNCHPAD_MCP_PUBLIC_URL "$PUBLIC_URL"
 set_key LAUNCHPAD_MCP_CONSOLE_URL "$CONSOLE_URL"
-set_key LAUNCHPAD_MCP_TENANTS_FILE "$TENANTS"
 set_key LAUNCHPAD_MCP_STATE_DIR "$STATE"
 set_key LAUNCHPAD_MCP_HOST 127.0.0.1
 set_key LAUNCHPAD_MCP_PORT 8100
-[ -n "$IDP_ID" ] && set_key LAUNCHPAD_MCP_IDP_ID "$IDP_ID"
+# Settings of the removed static-bearer / tenant / service-account mode
+sed -i -E '/^LAUNCHPAD_MCP_(TOKENS|SERVICE_USER|SERVICE_PASSWORD|TENANTS_FILE|DIRECTORY_FILE|IDP_ID|USER_HEADER|TENANT_HEADER|EMAIL_HEADER)=/d' "$ENV_FILE"
 chmod 0600 "$ENV_FILE"
 
 log "systemd units"
-for u in launchpad-mcp.service launchpad-mcp-sync.service launchpad-mcp-sync.timer; do
-  install -m 0644 "$MCP_DIR/deploy/$u" "/etc/systemd/system/$u"
-done
+install -m 0644 "$MCP_DIR/deploy/launchpad-mcp.service" /etc/systemd/system/launchpad-mcp.service
 install -m 0644 "$MCP_DIR/deploy/launchpad-mcp.logrotate" /etc/logrotate.d/launchpad-mcp
+for old in launchpad-mcp-sync.timer launchpad-mcp-sync.service; do
+  if [ -f "/etc/systemd/system/$old" ]; then
+    systemctl disable --now "$old" || true
+    rm -f "/etc/systemd/system/$old"
+  fi
+done
 systemctl daemon-reload
-log "directory sync (first run)"
-systemctl start launchpad-mcp-sync.service || echo "sync reported a problem: journalctl -u launchpad-mcp-sync" >&2
-systemctl enable --now launchpad-mcp-sync.timer
 systemctl enable launchpad-mcp
-systemctl restart launchpad-mcp
 
-log "nginx location /mcp"
+log "nginx locations /mcp and /.well-known/oauth-"
 SITE=/etc/nginx/sites-available/launchpad
-if ! grep -q 'location /mcp' "$SITE"; then
+# shellcheck disable=SC2016 # $host is nginx's variable, not the shell's
+PROXY='    proxy_pass http://127.0.0.1:8100;\n    proxy_http_version 1.1;\n    proxy_buffering off;\n    proxy_read_timeout 300s;\n    proxy_set_header Host $host;\n    proxy_set_header X-Forwarded-Proto https;'
+if ! grep -q 'location /mcp' "$SITE" || ! grep -q 'location /.well-known/oauth-' "$SITE"; then
   cp -p "$SITE" "$SITE.bak-$(date -u +%Y%m%d%H%M%S)"
-  sed -i '/client_max_body_size 64m;/a\  location /mcp {\n    proxy_pass http://127.0.0.1:8100;\n    proxy_http_version 1.1;\n    proxy_buffering off;\n    proxy_read_timeout 300s;\n    proxy_set_header Host $host;\n    proxy_set_header X-Forwarded-Proto https;\n  }' "$SITE"
+  grep -q 'location /mcp' "$SITE" || \
+    sed -i "/client_max_body_size 64m;/a\\  location /mcp {\n$PROXY\n  }" "$SITE"
+  grep -q 'location /.well-known/oauth-' "$SITE" || \
+    sed -i "/client_max_body_size 64m;/a\\  location /.well-known/oauth- {\n$PROXY\n  }" "$SITE"
   nginx -t && systemctl reload nginx
 fi
 
-for _ in $(seq 1 20); do curl -fsS http://127.0.0.1:8100/healthz >/dev/null 2>&1 && break; sleep 1; done
-curl -fsS http://127.0.0.1:8100/healthz && echo && log "installed"
+if grep -q '^LAUNCHPAD_MCP_ASSERTION_KEY_FILE=' "$ENV_FILE"; then
+  systemctl restart launchpad-mcp
+  for _ in $(seq 1 20); do curl -fsS http://127.0.0.1:8100/healthz >/dev/null 2>&1 && break; sleep 1; done
+  curl -fsS http://127.0.0.1:8100/healthz && echo && log "installed"
+else
+  log "installed; now run: sudo bash $MCP_DIR/deploy/assertion-setup.sh [<sso-provider-id>]"
+fi

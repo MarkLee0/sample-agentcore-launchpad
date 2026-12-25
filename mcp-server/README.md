@@ -9,63 +9,109 @@ Launchpad console `/api`:
 | `/mcp/adlc` | `launchpad-adlc` | Agent-DLC workflow: Stage 1 fishbone diagnosis -> criteria & golden set -> candidate -> evaluation -> calibration -> release gate -> release -> continuous watch, tracked per `agent_id` |
 | `/mcp` | alias of `/mcp/adlc` | Kept for backward compatibility |
 
-## Authentication & Per-User Assertions
+## How clients connect
 
-1. **Gateway authentication (inbound to MCP server)**:
-   - `Authorization: Bearer <token>` authenticates the calling MCP gateway or host
-     (`LAUNCHPAD_MCP_TOKENS`, comma-separated for zero-downtime rotation, each >= 32 chars).
-   - Lifecycle/discovery methods (`initialize`, `ping`, `tools/list`, and `notifications/*`)
-     require only the bearer token so gateways can discover and cache tool schemas.
-   - `tools/call` requests must also include the end-user identity header
-     (default `X-User-Id`, configurable via `LAUNCHPAD_MCP_USER_HEADER`) and optional
-     email header (default `X-User-Email`, `LAUNCHPAD_MCP_EMAIL_HEADER`).
+- **Quick, Kiro IDE and other OAuth-capable MCP clients**: enter only the MCP URL
+  (for example `https://launchpad.example.com/mcp/platform`). The client discovers the
+  authorization server, registers itself, and opens a browser where the person approves
+  the client and signs in to the Launchpad console as usual.
+- **Kiro Web, CI and scripts**: open `https://<host>/mcp/tokens`, sign in through the
+  console, create a personal access token (PAT, at most 90 days), and send it as
+  `Authorization: Bearer <pat>`.
 
-2. **User assertions (outbound from MCP server to Launchpad backend — recommended)**:
-   - Configure `LAUNCHPAD_MCP_ASSERTION_KEY_FILE` (Ed25519 private key PEM),
-     `LAUNCHPAD_MCP_ASSERTION_KID`, and `LAUNCHPAD_MCP_IDP_ID`.
-   - Configure the matching public key on the Launchpad backend via
-     `LAUNCHPAD_MCP_ASSERTION_KEYS={"<kid>":"<base64url-raw-ed25519-pub>"}` and
-     `LAUNCHPAD_MCP_ASSERTION_IDPS=["<sso-provider-id>"]` (see backend `services/mcp_assertion.py`).
-   - On every backend request, the MCP server signs a short-lived (60 s, single-use `jti`)
-     `X-Launchpad-Assertion` JWT naming the end user. The backend resolves the user's SSO
-     account directly, authorizes and audits as that person, blocks administrator/steward
-     accounts, and strips all human-decision permissions (`criteria.sign`, `release.sign`,
-     `waiver.approve`, `golden.admit`, `judge.calibrate`, `promotion.approve`,
-     `mcp.approve`, `agents.delete`, `identity.manage`).
-   - On the reverse proxy (nginx), strip `X-Launchpad-Assertion` on public `/api` traffic
-     so external clients cannot forge assertions (automated by `deploy/assertion-setup.sh`).
-   - A legacy fallback mode using a console service account + synced `directory.json` is
-     retained only for rollback when `LAUNCHPAD_MCP_ASSERTION_KEY_FILE` is unset.
+Administrator and steward accounts can never be used through MCP; they get a clear
+"use a role account" message at sign-in.
 
-## Optional Tenant / Department Mapping & Sync
+## Endpoints
 
-Multi-tenant department isolation is **optional**:
+| Path | Purpose |
+|---|---|
+| `/mcp/platform`, `/mcp/adlc`, `/mcp` | MCP (every request, including `initialize` and `tools/list`, needs a bearer token) |
+| `/.well-known/oauth-protected-resource` (+ `/mcp/platform`, `/mcp/adlc`, `/mcp`) | RFC 9728 protected-resource metadata |
+| `/.well-known/oauth-authorization-server` | RFC 8414 authorization-server metadata |
+| `/mcp/oauth/register` | RFC 7591 dynamic client registration (public `none` and confidential `client_secret_post` clients; redirect URIs must be https or loopback http) |
+| `/mcp/oauth/authorize` | Authorization endpoint: PKCE `S256` required; shows a consent page, then hands off to the console |
+| `/mcp/oauth/callback` | Return from the console hand-off; exchanges the console's `lp_code`, then redirects to the client with its code |
+| `/mcp/oauth/token` | `authorization_code` (with PKCE verifier) and `refresh_token` grants |
+| `/mcp/oauth/revoke` | RFC 7009 token revocation |
+| `/mcp/tokens` | PAT page: list, create (shown once), revoke |
+| `/healthz` | Liveness |
 
-- **Unconfigured (`LAUNCHPAD_MCP_TENANTS_FILE` unset)**: `X-Tenant-Id` is not required;
-  each user sees all active projects they belong to in `LAUNCHPAD_MCP_DEFAULT_WORKSPACE`
-  (default `"default"`).
-- **Configured (`LAUNCHPAD_MCP_TENANTS_FILE=/etc/launchpad-mcp/tenants.json`)**: callers
-  must pass the tenant header (default `X-Tenant-Id`, configurable via
-  `LAUNCHPAD_MCP_TENANT_HEADER`). Each tenant maps to a Launchpad `department_id` (and
-  optional `workspace` and `default_project`); unknown tenants receive `403`, and callers
-  can only access active projects in their tenant's department.
+A request to an MCP entry without a valid token gets `401` with
+`WWW-Authenticate: Bearer resource_metadata="<base>/.well-known/oauth-protected-resource<path>"`
+(plus `error="invalid_token"` when a token was sent but is unknown, expired, revoked or
+for another resource).
 
-Helper CLIs (run as root on the host when using tenant isolation):
+## Sign-in hand-off with the console
 
-```bash
-# Import an existing tenant -> department CSV
-sudo .venv/bin/python -m launchpad_mcp.tenants tenants.csv --out /etc/launchpad-mcp/tenants.json
+People sign in at the console only; this server never sees a password.
 
-# Or idempotently provision departments + default projects in Launchpad and write tenants.json
-sudo .venv/bin/python -m launchpad_mcp.provision tenants.csv           # dry run
-sudo .venv/bin/python -m launchpad_mcp.provision tenants.csv --apply   # apply
+1. `/mcp/oauth/authorize` (or `/mcp/tokens`) stores a pending sign-in, sets a browser
+   cookie bound to it, and (after the person approves the client) redirects the browser
+   to `<console>/api/auth/mcp-authorize?request_id=<rid>&redirect_uri=<base>/mcp/oauth/callback`.
+2. The console signs the person in if needed, refuses administrator and steward
+   accounts, and redirects back with a one-time `lp_code` (60 s).
+3. `/mcp/oauth/callback` checks the browser cookie and the pending sign-in, then calls
+   `POST <backend>/api/auth/mcp-authorize/exchange` with a signed exchange JWT (no
+   cookie). The console answers with the person's `uid`, `username`, `role`, `email`,
+   `account_source`, and SSO link (`external_idp_id`, `external_subject`).
 
-# Reconcile optional memberships.csv (user_sub,tenant_id) and refresh directory.json
-sudo systemctl start launchpad-mcp-sync
-```
+The backend must list `<base>/mcp/oauth/callback` in
+`LAUNCHPAD_MCP_AUTHORIZE_REDIRECT_URIS` (`deploy/assertion-setup.sh` writes it).
 
-`tenants.csv` format for `launchpad_mcp.tenants`:
-`tenant_id,tenant_name,department_id[,workspace][,default_project]`.
+## Outbound: per-user assertions
+
+On every backend request the server signs a short-lived (60 s, single-use `jti`)
+`X-Launchpad-Assertion` JWT naming the person: `uid` for a local console account, or
+`idp` + `sub` for an SSO account. The backend resolves the account, authorizes and
+audits as that person, refuses administrator/steward accounts, and strips every
+human-decision permission (`criteria.sign`, `release.sign`, `waiver.approve`,
+`golden.admit`, `judge.calibrate`, `promotion.approve`, `mcp.approve`, `agents.delete`,
+`identity.manage`). The person's projects are read live from `GET /api/me/access` on
+each tool call, so an account disabled or promoted after sign-in stops working at once.
+
+Configure the matching public key on the backend with
+`LAUNCHPAD_MCP_ASSERTION_KEYS={"<kid>":"<base64url-raw-ed25519-pub>"}`, and list SSO
+providers whose people may be named in `LAUNCHPAD_MCP_ASSERTION_IDPS`. On the reverse
+proxy, strip `X-Launchpad-Assertion` from public `/api` traffic so external clients
+cannot forge assertions (`deploy/assertion-setup.sh` does all of this).
+
+## Security model
+
+- Tokens (access, refresh, PAT), authorization codes, client secrets and page cookies
+  are opaque random values; `store.db` keeps only their sha256.
+- Access tokens last 1 h, refresh tokens 30 d, PATs at most 90 d. Refresh tokens rotate:
+  the used one is revoked, and presenting a revoked one revokes its whole family
+  (including live access tokens). A second use of an authorization code does the same.
+- Every token is bound to this server's base URL (`LAUNCHPAD_MCP_PUBLIC_URL`) and to the
+  RFC 8707 `resource` the client asked for: a token for `/mcp/platform` does not work on
+  `/mcp/adlc`; the base URL works on every entry.
+- An OAuth sign-in needs the person's explicit approval of the named client on a
+  consent page (frame-busting headers), and completes only in the browser that started
+  it, so a crafted link cannot hand a token to a client the person never saw.
+- PAT page forms carry a CSRF token; its session cookie is scoped to `/mcp/tokens`.
+- No shared secret, service account or administrator credential exists on this host.
+
+## Configuration (environment)
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `LAUNCHPAD_MCP_PUBLIC_URL` | required | This server's base URL (`https://host[:port]`, no path; http only on loopback) |
+| `LAUNCHPAD_MCP_CONSOLE_URL` | required | Console as the browser sees it |
+| `LAUNCHPAD_MCP_BACKEND_URL` | `http://127.0.0.1:8000` | Console API, server to server |
+| `LAUNCHPAD_MCP_ASSERTION_KEY_FILE` | required | Ed25519 private key (PEM) |
+| `LAUNCHPAD_MCP_ASSERTION_KID` | required | Key id the backend knows the public key by |
+| `LAUNCHPAD_MCP_DEFAULT_WORKSPACE` | `default` | Workspace every call is made in; also the partition of the server's own state |
+| `LAUNCHPAD_MCP_ACCESS_TOKEN_TTL` | `3600` | Seconds |
+| `LAUNCHPAD_MCP_REFRESH_TOKEN_TTL` | `2592000` | Seconds (30 d) |
+| `LAUNCHPAD_MCP_AUTH_CODE_TTL` | `60` | Seconds |
+| `LAUNCHPAD_MCP_LOGIN_TTL` | `600` | Seconds a pending sign-in waits for the console |
+| `LAUNCHPAD_MCP_PAT_MAX_DAYS` | `90` | Longest PAT lifetime (at most 90) |
+| `LAUNCHPAD_MCP_STATE_DIR` | `/var/lib/launchpad-mcp` | Holds `audit.jsonl` and `store.db` |
+| `LAUNCHPAD_MCP_AUDIT_FILE`, `LAUNCHPAD_MCP_STORE_FILE` | under the state dir | Override either file |
+| `LAUNCHPAD_MCP_HOST`, `LAUNCHPAD_MCP_PORT` | `127.0.0.1`, `8100` | Listen address (loopback behind nginx) |
+| `LAUNCHPAD_MCP_ALLOWED_HOSTS` | empty | Comma-separated `Host` values for DNS-rebinding protection |
+| `LAUNCHPAD_MCP_MAX_UPLOAD_BYTES` | `10485760` | Largest upload |
 
 ## Contract Guarantees (`tests/test_contract.py`)
 
@@ -75,24 +121,25 @@ sudo systemctl start launchpad-mcp-sync
 - Every op is classified as `platform` or `adlc` in the in-repo `route-classes.md` /
   `data/route_classes.json` (never `console`, `excluded`, or administrator-only), and
   `/action` routes allow only their explicitly opened actions.
+- Every tool's `inputSchema` is a valid JSON Schema Draft 7 document.
 - Human-decision routes never execute via MCP; tools return console deep links instead,
   and `run_release_gate` returns the release sign-off link only when the verdict is `PASS`.
 
 ## Runtime State
 
 Under `/var/lib/launchpad-mcp/` (or `LAUNCHPAD_MCP_STATE_DIR`):
-- `audit.jsonl`: one JSON line per tool call or HTTP refusal (caller token id, user,
-  optional tenant/department, project, resolved Launchpad user, tool, redacted arguments,
-  backend calls, outcome, duration).
-- `store.db`: SQLite store holding versioned Agent-DLC Stage 1 fishbone diagnoses and
-  agent/job -> project lookup hints.
-- `directory.json`: SSO directory snapshot written by `launchpad_mcp.sync` (used only in
-  legacy service-account fallback mode).
+- `audit.jsonl`: one JSON line per tool call (token id and kind, OAuth client, console
+  uid and username, workspace, project, tool, redacted arguments, backend calls,
+  outcome, duration), per refused request, and per sign-in / token event. Never a token
+  or code value.
+- `store.db`: SQLite store holding versioned Agent-DLC Stage 1 fishbone diagnoses,
+  agent/job -> project lookup hints (both per workspace), OAuth clients, pending
+  sign-ins, and token hashes.
 
 ## Development, Snapshots & Deployment
 
 ```bash
-# Run lint and offline unit + contract tests
+# Run lint and offline unit + contract tests (the console is faked; no AWS)
 cd mcp-server
 uv sync --frozen
 uv run --frozen ruff check .
@@ -105,9 +152,9 @@ uv run --frozen python scripts/extract_route_classes.py --check
 uv run --directory ../backend python ../mcp-server/scripts/gen_route_policy.py
 uv run --directory ../backend python ../mcp-server/scripts/gen_openapi.py
 
-# Host installation (idempotent systemd + nginx setup, then enable Ed25519 assertions)
-sudo bash mcp-server/deploy/install.sh https://<console-url> [<sso-provider-id>]
-sudo bash mcp-server/deploy/assertion-setup.sh <sso-provider-id>
+# Host installation (idempotent systemd + nginx setup), then the signing key
+sudo bash mcp-server/deploy/install.sh https://<mcp-host> https://<console-url>
+sudo bash mcp-server/deploy/assertion-setup.sh [<sso-provider-id> ...]
 ```
 
 To add a tool, declare it in `launchpad_mcp/catalog.py` (and classify any newly opened

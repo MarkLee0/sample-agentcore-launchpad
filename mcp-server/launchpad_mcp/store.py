@@ -1,7 +1,8 @@
 """The MCP server's own state (SQLite, stored next to the audit log).
 
-* ``fishbones`` — Agent-DLC Stage 1 diagnoses, scoped per (tenant_id, agent_id) and
-  versioned: every save writes a new version; nothing is overwritten. Launchpad has no
+* ``fishbones`` — Agent-DLC Stage 1 diagnoses, scoped per (scope, agent_id) and
+  versioned: every save writes a new version; nothing is overwritten. The scope is the
+  workspace (``ws:<id>``); the column keeps its historical name ``tenant_id``. Launchpad has no
   native fishbone object, so the MCP server owns it.
 * ``locations`` — which project an agent or job lives in, learned from list and create
   calls. Strictly a hint: every lookup is re-checked against the caller's live projects.

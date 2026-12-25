@@ -1,7 +1,7 @@
 """Call audit: one JSON line per tool call, recorded in this server.
 
-A row records who (caller token id + the passed-through user and optional tenant),
-what (tool, redacted arguments, every backend call with its status) and how it ended.
+A row records who (the token's id and kind, the OAuth client, the console uid and
+username), what (tool, redacted arguments, every backend call with its status) and how it ended.
 Long text arguments and sensitive fields (base64 uploads, secrets) are stored as length
 plus sha256 prefix, never verbatim. Refused requests are audited too, without arguments.
 Rotation is handled by logrotate (``copytruncate``); see ``deploy/``.
@@ -51,6 +51,8 @@ class Trail:
     request_id: str = field(default_factory=lambda: uuid.uuid4().hex)
     started: float = field(default_factory=time.monotonic)
     calls: list[dict[str, Any]] = field(default_factory=list)
+    # C1 person claims for the user assertion (``assertion.person_claims``); not audited
+    person: dict[str, str] = field(default_factory=dict)
 
     def backend(self, method: str, path: str, status: int) -> None:
         self.calls.append({"method": method, "path": path, "status": status})
@@ -83,24 +85,15 @@ class AuditLog:
             "duration_ms": int((time.monotonic() - trail.started) * 1000),
         })
 
-    def refused(
-        self,
-        token_id: str | None,
-        headers: dict[str, str],
-        code: str,
-        path: str,
-        *,
-        user_header: str = "x-user-id",
-        tenant_header: str = "x-tenant-id",
-        email_header: str = "x-user-email",
-    ) -> None:
+    def refused(self, token_id: str | None, code: str, path: str) -> None:
         self.write({
             "ts": datetime.now(UTC).isoformat(),
             "event": "refused",
             "token_id": token_id,
-            "user_id": headers.get(user_header.lower()),
-            "tenant_id": headers.get(tenant_header.lower()),
-            "email": headers.get(email_header.lower()),
             "path": path,
             "error_code": code,
         })
+
+    def event(self, event: str, **fields: Any) -> None:
+        """Sign-in and token lifecycle events (never a token or code value)."""
+        self.write({"ts": datetime.now(UTC).isoformat(), "event": event, **fields})
