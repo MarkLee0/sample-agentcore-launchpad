@@ -29,3 +29,13 @@ export function loginRedirectTarget(search: string): string {
   if (isAuthPath(raw)) return "/";
   return raw;
 }
+
+/**
+ * Targets served by the backend, not by a console page: the MCP sign-in hand-off
+ * (`GET /api/auth/mcp-authorize`) sends a signed-out browser to
+ * `/login?next=/api/auth/mcp-authorize?…`, so after sign-in the browser must load
+ * that URL for real instead of routing to it inside the app.
+ */
+export function isServerReturn(target: string): boolean {
+  return target.split(/[?#]/, 1)[0] === "/api/auth/mcp-authorize";
+}

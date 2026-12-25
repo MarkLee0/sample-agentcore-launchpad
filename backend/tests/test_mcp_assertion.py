@@ -13,6 +13,7 @@ import pytest
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
 from fastapi.testclient import TestClient
+from sqlalchemy import select
 
 from app.core import route_policy
 from app.core.config import Settings, get_settings
@@ -319,3 +320,136 @@ def test_the_header_is_ignored_when_the_feature_is_off(monkeypatch):
         assert res.status_code == 401 and res.json()["code"] == "auth.required"
     finally:
         get_settings.cache_clear()
+
+
+# ── the local form: `uid` names a `users.id` ───────────────────────────────────
+
+def sign_uid(uid, *, key=KEY, **over) -> str:
+    """An assertion in the local form (no `idp` / `sub` unless `over` adds them)."""
+    now = int(time.time())
+    claims = {"iss": "launchpad-mcp", "aud": "launchpad-via-mcp", "uid": uid,
+              "iat": now, "nbf": now, "exp": now + 60, "jti": secrets.token_urlsafe(16),
+              "act": {"sub": "launchpad-mcp", "tool": "t.op"}, **over}
+    head = {"alg": "EdDSA", "typ": mcp_assertion.TYP, "kid": "k1"}
+    signing = f"{_b64(json.dumps(head).encode())}.{_b64(json.dumps(claims).encode())}"
+    return f"{signing}.{_b64(key.sign(signing.encode()))}"
+
+
+def test_the_local_form_names_a_user_id():
+    claims = mcp_assertion.verify(sign_uid("u" * 64), settings())
+    assert claims is not None and claims.uid == "u" * 64
+    assert claims.idp is None and claims.subject is None
+
+
+@pytest.mark.parametrize("case", [
+    "uid_and_idp", "uid_and_sub", "uid_and_both", "neither", "empty_uid", "long_uid",
+    "int_uid", "null_uid",
+])
+def test_the_person_is_named_in_exactly_one_form(case):
+    now = int(time.time())
+    token = {
+        "uid_and_idp": sign_uid("abc", idp=IDP),
+        "uid_and_sub": sign_uid("abc", sub="user_a"),
+        "uid_and_both": sign("user_a", uid="abc"),
+        "neither": _sign_claims(
+            {"iss": "launchpad-mcp", "aud": "launchpad-via-mcp", "iat": now, "nbf": now,
+             "exp": now + 60, "jti": secrets.token_urlsafe(16)}),
+        "empty_uid": sign_uid(""),
+        "long_uid": sign_uid("u" * 65),
+        "int_uid": sign_uid(12345),
+        "null_uid": sign_uid(None),
+    }[case]
+    assert mcp_assertion.verify(token, settings()) is None
+
+
+def test_a_refused_form_does_not_burn_its_jti():
+    """The jti is consumed only by an assertion that passes every check."""
+    jti = secrets.token_urlsafe(16)
+    assert mcp_assertion.verify(sign_uid("abc", idp=IDP, jti=jti), settings()) is None
+    assert mcp_assertion.verify(sign_uid("abc", jti=jti), settings()) is not None
+    assert mcp_assertion.verify(sign_uid("abc", jti=jti), settings()) is None
+
+
+def _sign_claims(claims: dict) -> str:
+    head = {"alg": "EdDSA", "typ": mcp_assertion.TYP, "kid": "k1"}
+    signing = f"{_b64(json.dumps(head).encode())}.{_b64(json.dumps(claims).encode())}"
+    return f"{signing}.{_b64(KEY.sign(signing.encode()))}"
+
+
+def _local_user(username: str, *, role: str = "member", project_role: str = "developer",
+                expires_days: int = 7) -> str:
+    """A local account (no identity-provider link) — the form PR #1 could not name."""
+    db = SessionLocal()
+    try:
+        member = role not in users_service.PLATFORM_ROLES
+        user, _ = users_service.create_user(
+            db, username=username, email=f"{username}@example.com", role=role,
+            password="sufficient-pass", workspaces=[DEFAULT_WORKSPACE_ID] if member else [],
+            created_by="test")
+        assert user.external_idp_id is None and user.external_subject is None
+        user.expires_at = datetime.now(UTC) + timedelta(days=expires_days)
+        if member:
+            row = db.get(ProjectMember, (TEST_PROJECT, user.id)) or ProjectMember(
+                project_id=TEST_PROJECT, user_id=user.id)
+            row.role_key = project_role
+            db.add(row)
+        db.commit()
+        return user.id
+    finally:
+        db.close()
+
+
+def test_a_local_developer_reads_its_project_and_cannot_sign(app):
+    uid = _local_user("dev-local")
+    status = _call(app, "GET", "/api/auth/status", sign_uid(uid)).json()
+    assert status["authenticated"] and status["username"] == "dev-local"
+    access_view = _call(app, "GET", "/api/me/access", sign_uid(uid)).json()
+    keys = {k for w in access_view["workspaces"] for p in w["projects"]
+            if p["id"] == TEST_PROJECT for k in p["permissions"]}
+    assert {"project.use", "project.write"} <= keys
+    assert not keys & mcp_assertion.MCP_FORBIDDEN
+    agents = _call(app, "GET", "/api/agents", sign_uid(uid))
+    assert agents.status_code == 200, agents.text
+    res = _call(app, "POST", "/api/criteria-sets/lin1/sign", sign_uid(uid), json={})
+    assert res.status_code == 403 and res.json()["code"] == "auth.mcp_console_only"
+
+
+def test_an_sso_account_can_also_be_named_by_its_id(app):
+    uid = _sso_user("sso-by-id", "user_sso_by_id")
+    status = _call(app, "GET", "/api/auth/status", sign_uid(uid)).json()
+    assert status["authenticated"] and status["username"] == "sso-by-id"
+
+
+def test_unknown_disabled_and_expired_local_accounts_are_refused(app):
+    uid = _local_user("dev-gone")
+    _expired = _local_user("dev-expired", expires_days=-1)
+    assert _call(app, "GET", "/api/me/access", sign_uid("0" * 32)).status_code == 401
+    assert _call(app, "GET", "/api/me/access", sign_uid(_expired)).status_code == 401
+    # the row-less built-in admin has no users.id to name
+    assert _call(app, "GET", "/api/me/access",
+                 sign_uid("builtin-admin")).status_code == 401
+    assert _call(app, "GET", "/api/me/access", sign_uid(ADMIN["username"])).status_code == 401
+    db = SessionLocal()
+    try:
+        db.get(users_service.User, uid).status = users_service.STATUS_DISABLED
+        db.commit()
+    finally:
+        db.close()
+    assert _call(app, "GET", "/api/me/access", sign_uid(uid)).status_code == 401
+
+
+@pytest.mark.parametrize("role", ["admin", "steward"])
+def test_privileged_local_accounts_are_refused_and_journaled(app, role):
+    from app.models.ledger import AuditEvent
+
+    uid = _local_user(f"boss-local-{role}", role=role)
+    res = _call(app, "GET", "/api/me/access", sign_uid(uid))
+    assert res.status_code == 401
+    db = SessionLocal()
+    try:
+        rows = db.scalars(select(AuditEvent).where(
+            AuditEvent.action == "auth.mcp_privileged_refused",
+            AuditEvent.actor_user_id == uid)).all()
+    finally:
+        db.close()
+    assert len(rows) == 1 and rows[0].outcome == "refused"

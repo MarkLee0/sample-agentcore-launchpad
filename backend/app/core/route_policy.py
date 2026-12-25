@@ -135,6 +135,12 @@ ROUTE_POLICY: dict[tuple[str, str], str] = {
     ("GET", "/api/auth/status"): PUBLIC,
     ("POST", "/api/auth/login"): PUBLIC,
     ("POST", "/api/auth/register"): PUBLIC,
+    # The MCP sign-in hand-off (services/mcp_authorize.py) carries its own
+    # credential, like SCIM: the browser leg reads the session cookie itself (and
+    # sends a signed-out caller to the login page), the exchange verifies the MCP
+    # server's signed token. Both sit in `auth._OPEN_API_PATHS`.
+    ("GET", "/api/auth/mcp-authorize"): PUBLIC,
+    ("POST", "/api/auth/mcp-authorize/exchange"): PUBLIC,
     ("POST", "/api/auth/logout"): MEMBER,
     # the signed-in account changes its OWN password (current one required)
     ("POST", "/api/auth/password"): MEMBER,
@@ -898,6 +904,8 @@ WORKSPACE_EXEMPT: frozenset[tuple[str, str]] = frozenset(
         ("GET", "/api/auth/status"),
         ("POST", "/api/auth/login"),
         ("POST", "/api/auth/register"),
+        ("GET", "/api/auth/mcp-authorize"),
+        ("POST", "/api/auth/mcp-authorize/exchange"),
         ("POST", "/api/auth/logout"),
         ("POST", "/api/auth/password"),
         ("GET", "/api/agent-templates"),

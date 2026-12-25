@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { loginRedirectTarget } from "./login-redirect";
+import { isServerReturn, loginRedirectTarget } from "./login-redirect";
 
 describe("loginRedirectTarget", () => {
   it("falls back to the index route without a target", () => {
@@ -30,5 +30,17 @@ describe("loginRedirectTarget", () => {
     expect(loginRedirectTarget("?next=/login")).toBe("/");
     expect(loginRedirectTarget("?next=/login/?next=/v2")).toBe("/");
     expect(loginRedirectTarget("?next=/register")).toBe("/");
+  });
+});
+
+describe("isServerReturn", () => {
+  it("is true only for the MCP sign-in hand-off", () => {
+    const next = "/api/auth/mcp-authorize?request_id=r&redirect_uri=https%3A%2F%2Fmcp%2Fcb";
+    expect(loginRedirectTarget(`?next=${encodeURIComponent(next)}`)).toBe(next);
+    expect(isServerReturn(next)).toBe(true);
+    expect(isServerReturn("/api/auth/mcp-authorize")).toBe(true);
+    expect(isServerReturn("/api/auth/mcp-authorize/exchange")).toBe(false);
+    expect(isServerReturn("/api/auth/status")).toBe(false);
+    expect(isServerReturn("/v2/agents")).toBe(false);
   });
 });
