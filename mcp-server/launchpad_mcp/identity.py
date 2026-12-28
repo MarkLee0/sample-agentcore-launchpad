@@ -1,111 +1,86 @@
-"""Caller authentication (HTTP layer, before any tool runs).
+"""Caller authentication (HTTP layer, before any MCP message is read).
 
-* The bearer token authenticates the *calling platform*; only a known token is served.
-* Configurable identity headers (defaults: ``X-User-Id`` / ``X-Tenant-Id`` /
-  ``X-User-Email``) name the *end user*, trusted because the token holder vouches for
-  them. When tenant mapping is configured (``tenants_file``), the tenant header is
-  required and must map to a department; when unconfigured, tenant mapping is optional
-  and callers operate within their active projects in ``default_workspace``.
-* Whether the user has an active Launchpad account is decided per tool call
-  (``directory.py``), so an unknown user still receives a readable onboarding message.
+Every MCP request, including ``initialize`` and ``tools/list``, carries
+``Authorization: Bearer <token>``: an OAuth access token this server issued
+(``oauth.py``) or a personal access token (``/mcp/tokens``). Both are opaque; the
+server looks up their sha256 in ``store.db``. A token is honoured only while it is
+unexpired and unrevoked, only on this server (its audience is the public base URL),
+and only on the MCP entry its RFC 8707 resource names (the base URL means every entry).
+
+Whether the person still has an active member account is decided live per tool call by
+the console itself (``people.from_backend``).
 """
 
-import hashlib
-import hmac
-import re
+import time
 from dataclasses import dataclass
+from typing import Any
 
-from launchpad_mcp.config import Settings, Tenant, TenantMap
+from launchpad_mcp.config import Settings
+from launchpad_mcp.tokens import ACCESS, PAT, AuthStore
 
-_VALUE_RE = re.compile(r"^[A-Za-z0-9._@+\-]{1,128}$")
-
-
-def _valid_value(value: str) -> bool:
-    return bool(_VALUE_RE.match(value)) and value not in (".", "..") and ".." not in value
+ENTRY_PATHS = ("/mcp/platform", "/mcp/adlc", "/mcp")
 
 
 class AccessDenied(Exception):
-    def __init__(self, code: str, message: str):
+    def __init__(self, code: str, message: str, token_id: str | None = None):
         super().__init__(message)
         self.code = code
         self.message = message
+        self.token_id = token_id
 
 
 @dataclass(frozen=True)
 class Caller:
-    token_id: str  # first 8 hex chars of the token's sha256: which caller, never the token
-    user_id: str
-    tenant_id: str
-    email: str
-    tenant: Tenant | None
+    token_id: str  # the token's public row id: which token, never the token
+    token_kind: str  # "access" (OAuth) or "pat"
+    client_id: str | None
+    identity: dict[str, Any]  # the console sign-in exchange result
     workspace: str = "default"
+
+    @property
+    def uid(self) -> str:
+        return str(self.identity.get("uid") or "")
+
+    @property
+    def username(self) -> str:
+        return str(self.identity.get("username") or "")
+
+    @property
+    def email(self) -> str:
+        return str(self.identity.get("email") or "")
 
     @property
     def scope_key(self) -> str:
         """Partition key for MCP-owned state (fishbones and project location hints)."""
-        return self.tenant_id or f"ws:{self.workspace}"
-
-    @property
-    def department_id(self) -> str | None:
-        return self.tenant.department_id if self.tenant else None
-
-    @property
-    def default_project(self) -> str | None:
-        return self.tenant.default_project if self.tenant else None
+        return f"ws:{self.workspace}"
 
 
-def token_id(token: str) -> str:
-    return hashlib.sha256(token.encode()).hexdigest()[:8]
+def resources(settings: Settings) -> set[str]:
+    base = settings.public_url
+    return {base, *(base + p for p in ENTRY_PATHS)}
 
 
-def check_bearer(settings: Settings, authorization: str | None) -> str:
-    scheme, _, presented = (authorization or "").partition(" ")
-    if scheme.lower() != "bearer" or not presented.strip():
-        raise AccessDenied("auth.missing_token", "Authorization: Bearer <token> is required")
-    presented = presented.strip()
-    matched = None
-    for token in settings.tokens:  # constant time against every token
-        if hmac.compare_digest(token.encode(), presented.encode()):
-            matched = token
-    if matched is None:
-        raise AccessDenied("auth.bad_token", "The bearer token is not valid")
-    return token_id(matched)
+def normalize_resource(value: str) -> str:
+    return value.strip().rstrip("/")
 
 
-def resolve_caller(
-    settings: Settings,
-    tenants: TenantMap | None,
-    tid: str,
-    headers: dict[str, str],
+def authenticate(
+    settings: Settings, store: AuthStore, authorization: str | None, path: str
 ) -> Caller:
-    user_val = (headers.get(settings.user_header.lower()) or "").strip()
-    tenant_val = (headers.get(settings.tenant_header.lower()) or "").strip()
-    email = (headers.get(settings.email_header.lower()) or "").strip()
-
-    if not user_val:
-        raise AccessDenied("identity.missing", f"{settings.user_header} is required")
-    if not _valid_value(user_val):
-        raise AccessDenied("identity.invalid", f"{settings.user_header} has an invalid value")
-
-    if email and (
-        len(email) > 160
-        or "@" not in email
-        or any(ord(ch) < 32 or ch.isspace() for ch in email)
-    ):
-        raise AccessDenied("identity.invalid", f"{settings.email_header} has an invalid value")
-
-    if tenants is not None:
-        if not tenant_val:
-            raise AccessDenied("identity.missing", f"{settings.tenant_header} is required")
-        if not _valid_value(tenant_val):
-            raise AccessDenied(
-                "identity.invalid", f"{settings.tenant_header} has an invalid value"
-            )
-        tenant = tenants.get(tenant_val)
-        if tenant is None:
-            raise AccessDenied("tenant.unknown", "This tenant is not enabled for Launchpad")
-        return Caller(tid, user_val, tenant_val, email, tenant, tenant.workspace)
-
-    if tenant_val and not _valid_value(tenant_val):
-        raise AccessDenied("identity.invalid", f"{settings.tenant_header} has an invalid value")
-    return Caller(tid, user_val, tenant_val, email, None, settings.default_workspace)
+    scheme, _, presented = (authorization or "").partition(" ")
+    presented = presented.strip()
+    if scheme.lower() != "bearer" or not presented:
+        raise AccessDenied("auth.missing_token", "Authorization: Bearer <token> is required")
+    row = store.lookup(presented)
+    if row is None or row.kind not in (ACCESS, PAT):
+        raise AccessDenied("auth.bad_token", "The bearer token is not valid")
+    if row.revoked_at is not None:
+        raise AccessDenied("auth.revoked_token", "The bearer token was revoked", row.id)
+    if row.expires_at <= time.time():
+        raise AccessDenied("auth.expired_token", "The bearer token has expired", row.id)
+    entry = settings.public_url + path.rstrip("/")
+    if row.audience != settings.public_url or row.resource not in (settings.public_url, entry):
+        raise AccessDenied(
+            "auth.wrong_audience", "The bearer token was not issued for this resource", row.id
+        )
+    return Caller(row.id, row.kind, row.client_id, row.identity, settings.default_workspace)

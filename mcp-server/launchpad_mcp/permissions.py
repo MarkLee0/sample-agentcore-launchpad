@@ -1,9 +1,8 @@
 """Console permission mapping from the backend's route-policy role string.
 
-In assertion mode, the backend itself authorizes the end user and strips all
+The backend itself authorizes the end user (signed assertion) and strips all
 ``NEVER_GRANTED`` keys. The MCP server also checks the end user's effective project keys
-before forwarding a call, which provides immediate, readable refusals in both assertion
-mode and legacy service-account mode.
+before forwarding a call, which gives an immediate, readable refusal.
 """
 
 MEMBER = "member"
@@ -14,7 +13,9 @@ NEVER_GRANTED = frozenset({
     "promotion.approve", "mcp.approve", "agents.delete", "identity.manage",
 })
 
-# Exact permission keys required by the catalog's routes (enforced by tests/test_contract.py).
+# Exact permission keys required by the catalog's routes (enforced by tests/test_contract.py):
+# the most a person's MCP calls can ever use. The name predates the removal of the
+# service-account mode.
 SERVICE_ACCOUNT_KEYS = frozenset({
     "project.use", "project.write", "agents.deploy", "agents.import", "agents.convert",
     "eval.run", "criteria.manage", "promotion.request", "memory.manage",

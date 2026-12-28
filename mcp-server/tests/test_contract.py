@@ -4,7 +4,8 @@ These checks keep the companion MCP server aligned with the backend:
 - every op is a real console route in ``data/route_policy.json``;
 - none is console-only, excluded, or administrator-only;
 - ``/action`` routes only allow explicitly permitted actions;
-- the fallback service account's permission set matches the catalog exactly;
+- the permission keys the catalog can use match ``permissions.SERVICE_ACCOUNT_KEYS``;
+- every tool's ``inputSchema`` is a valid JSON Schema Draft 7 document;
 - ``data/route_classes.json`` matches the in-repo ``route-classes.md`` source;
 - ``data/route_policy.json`` matches ``../backend`` (regenerated into a temp path so
   running tests leaves no working-tree side effects).
@@ -82,6 +83,32 @@ def test_service_account_keys_cover_the_catalog_and_nothing_else():
         needed |= {need} if need not in (permissions.MEMBER,) else set()
     assert permissions.SERVICE_ACCOUNT_KEYS == frozenset(needed) | {"project.use"}
     assert not permissions.SERVICE_ACCOUNT_KEYS & permissions.NEVER_GRANTED
+
+
+def _required_flags(node, where="$"):
+    """Draft 3 style ``required: true|false`` anywhere in a schema."""
+    if isinstance(node, dict):
+        if isinstance(node.get("required"), bool):
+            yield where
+        for k, v in node.items():
+            yield from _required_flags(v, f"{where}.{k}")
+    elif isinstance(node, list):
+        for i, v in enumerate(node):
+            yield from _required_flags(v, f"{where}[{i}]")
+
+
+@pytest.mark.parametrize("tool", catalog.TOOLS, ids=lambda t: t.name)
+def test_input_schema_is_json_schema_draft_7(tool):
+    # Quick refuses a Draft 3 schema (`required: true`); Draft 7 is what it accepts.
+    from jsonschema import Draft7Validator
+
+    from launchpad_mcp import engine, server
+    from launchpad_mcp.openapi import OpenApi
+
+    schema = engine.input_schema(tool, OpenApi(server._openapi_snapshot()))  # noqa: SLF001
+    Draft7Validator.check_schema(schema)
+    assert schema["type"] == "object"
+    assert not list(_required_flags(schema)), tool.name
 
 
 def test_route_classes_is_fresh():

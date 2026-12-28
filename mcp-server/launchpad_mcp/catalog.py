@@ -65,7 +65,7 @@ TOOLS: tuple[Tool, ...] = (
     # ── common ───────────────────────────────────────────────────────────────
     Tool(
         "whoami",
-        "Show the current caller identity, tenant/department scope, mapped Launchpad account, and allowed capabilities.",
+        "Show the signed-in caller identity, workspace, mapped Launchpad account, and allowed capabilities.",
         BOTH,
         "none",
         handler="whoami",

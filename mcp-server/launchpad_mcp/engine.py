@@ -21,9 +21,9 @@ from launchpad_mcp.audit import Trail
 from launchpad_mcp.backend import Backend, BackendError
 from launchpad_mcp.catalog import Op, Tool
 from launchpad_mcp.config import Settings
-from launchpad_mcp.directory import Person, ProjectAccess
 from launchpad_mcp.identity import Caller
 from launchpad_mcp.openapi import OpenApi
+from launchpad_mcp.people import Person, ProjectAccess
 from launchpad_mcp.store import Store
 
 POLICY = json.loads(
@@ -77,26 +77,12 @@ class Session:
         if self.person is not None:
             return self.person
         url = self.settings.console_url
-        if self.person_reason == "ambiguous":
-            raise ToolRefusal(
-                "Your identity maps to multiple Launchpad accounts and cannot be resolved.",
-                "Contact a Launchpad administrator to resolve the duplicate accounts.",
-            )
-        if self.backend.signer is not None:
-            raise ToolRefusal(
-                "Launchpad rejected your account for MCP access: the account does not exist, "
-                "is disabled or expired, or is an administrator account (administrators must "
-                "use the console directly).",
-                f"Sign in to {url} via SSO to activate your Launchpad member account; "
-                "administrators should use a regular member account or the web console.",
-                console=url,
-                reason=self.person_reason,
-            )
         raise ToolRefusal(
-            "You do not have a Launchpad account yet, or it has not synced yet "
-            "(usually within 5 minutes).",
-            f"Sign in to {url} via SSO to activate your Launchpad account, then ask your "
-            "department lead to add you to a project and try again.",
+            "Launchpad refused your account for MCP access: it does not exist, is disabled "
+            "or expired, or is now an administrator or steward account (those must use the "
+            "console directly).",
+            f"Check your account at {url}; use a role (member) account, then sign in to "
+            "MCP again.",
             console=url,
             reason=self.person_reason,
         )
@@ -104,12 +90,6 @@ class Session:
     def project(self, project_id: str | None) -> ProjectAccess:
         self.require_person()
         if not self.projects:
-            if self.caller.tenant is not None:
-                raise ToolRefusal(
-                    f"You have no available Launchpad projects under tenant "
-                    f"'{self.caller.tenant.name}'.",
-                    "Ask a department lead to add you to a project in Launchpad.",
-                )
             raise ToolRefusal(
                 f"You have no available Launchpad projects in workspace "
                 f"'{self.caller.workspace}'.",
@@ -123,10 +103,6 @@ class Session:
                 f"Project '{project_id}' is not among your available projects.",
                 "Call list_projects to view your available projects.",
             )
-        default = self.caller.default_project
-        for p in self.projects:
-            if p.id == default:
-                return p
         if len(self.projects) == 1:
             return self.projects[0]
         raise ToolRefusal(

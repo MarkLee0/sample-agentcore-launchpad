@@ -26,11 +26,11 @@ def _require_agent_id(args: dict[str, Any]) -> str:
 async def whoami(s: Session, tool: Tool, args: dict[str, Any]) -> dict[str, Any]:
     c = s.caller
     base = {
-        "user_id": c.user_id,
+        "uid": c.uid,
+        "username": c.username,
         "email": c.email,
-        "tenant_id": c.tenant_id or None,
-        "tenant_name": c.tenant.name if c.tenant else None,
-        "department_id": c.department_id,
+        "account_source": c.identity.get("account_source"),
+        "token_kind": c.token_kind,
         "workspace": c.workspace,
         "entry": s.entry,
     }
@@ -40,9 +40,9 @@ async def whoami(s: Session, tool: Tool, args: dict[str, Any]) -> dict[str, Any]
         except ToolRefusal as exc:
             return {**exc.result, **base, "launchpad_account": None}
     p = s.person
-    scope_desc = f"tenant '{c.tenant.name}'" if c.tenant else f"workspace '{c.workspace}'"
     return _ok(
-        f"Acting as {p.username} ({scope_desc}); {len(s.projects)} project(s) available.",
+        f"Acting as {p.username} (workspace '{c.workspace}'); "
+        f"{len(s.projects)} project(s) available.",
         "Call list_projects to choose a project." if len(s.projects) > 1 else None,
         **base,
         launchpad_account={"user_id": p.user_id, "username": p.username},
@@ -62,12 +62,11 @@ async def whoami(s: Session, tool: Tool, args: dict[str, Any]) -> dict[str, Any]
 
 async def list_projects(s: Session, tool: Tool, args: dict[str, Any]) -> dict[str, Any]:
     s.require_person()
-    default = s.caller.default_project
     rows = [
         {
             "project_id": p.id,
             "name": p.name,
-            "default": p.id == default or (len(s.projects) == 1),
+            "default": p.is_workspace_default or len(s.projects) == 1,
             "permissions": sorted(p.permissions),
         }
         for p in s.projects
@@ -152,7 +151,7 @@ async def save_fishbone(s: Session, tool: Tool, args: dict[str, Any]) -> dict[st
         s.caller.scope_key,
         agent_id,
         data,
-        s.caller.user_id,
+        s.caller.uid,
         s.person.user_id if s.person else None,
     )
     opened = [k for k, d in data["dimensions"].items() if d["status"] == "open"]
