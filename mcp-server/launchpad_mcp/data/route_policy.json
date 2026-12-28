@@ -575,6 +575,11 @@
    "role": "admin",
    "scope": "workspace"
   },
+  "GET /api/auth/mcp-authorize": {
+   "billing": "-",
+   "role": "public",
+   "scope": "hub"
+  },
   "GET /api/auth/oidc/{provider_id}/callback": {
    "billing": "-",
    "role": "public",
@@ -2298,6 +2303,11 @@
   "POST /api/auth/logout": {
    "billing": "-",
    "role": "member",
+   "scope": "hub"
+  },
+  "POST /api/auth/mcp-authorize/exchange": {
+   "billing": "-",
+   "role": "public",
    "scope": "hub"
   },
   "POST /api/auth/password": {
