@@ -17,6 +17,7 @@
 #     callers sign in through OAuth or use personal access tokens);
 #   * launchpad-mcp.service (hardened, loopback only, no AWS metadata access);
 #   * nginx `location /mcp` and `location /.well-known/oauth-` proxying to 127.0.0.1:8100.
+# Check the result from anywhere with `bash mcp-server/deploy/verify.sh <public-url>`.
 set -Eeuo pipefail
 
 PUBLIC_URL="${1:?usage: install.sh <public-url> <console-url>}"
@@ -48,6 +49,8 @@ set_key() {  # add or replace one non-secret key
 }
 set_key LAUNCHPAD_MCP_PUBLIC_URL "$PUBLIC_URL"
 set_key LAUNCHPAD_MCP_CONSOLE_URL "$CONSOLE_URL"
+# the backend unit binds 127.0.0.1:8000 (docs/agent-runbook-prod.md §3)
+set_key LAUNCHPAD_MCP_BACKEND_URL http://127.0.0.1:8000
 set_key LAUNCHPAD_MCP_STATE_DIR "$STATE"
 set_key LAUNCHPAD_MCP_HOST 127.0.0.1
 set_key LAUNCHPAD_MCP_PORT 8100
@@ -68,6 +71,19 @@ systemctl daemon-reload
 systemctl enable launchpad-mcp
 
 log "nginx locations /mcp and /.well-known/oauth-"
+# Both prefixes reach 127.0.0.1:8100: `/mcp` covers /mcp, /mcp/platform, /mcp/adlc,
+# /mcp/oauth/* and /mcp/tokens; `/.well-known/oauth-` covers both metadata documents.
+# /api/* keeps reaching the backend: nginx's regex `location ~ ^/(api|v1)/` matches
+# neither prefix. deploy/verify.sh checks all of it through the public origin.
+#
+# CloudFront in front (not applied by this script; docs/mcp.md "CloudFront"): requests
+# for /mcp* and /.well-known/oauth-* need caching disabled, every viewer header
+# forwarded (Authorization included), all HTTP methods and the query string. The
+# managed cache policy CachingDisabled (4135ea2d-6df8-44a3-9df3-4b5a84be39ad) with the
+# managed origin request policy AllViewer (216adef6-5c7f-47e4-b989-5492eafa07d3) does
+# that; a default behaviour that already uses both needs no new behaviour. See
+# https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/using-managed-cache-policies.html
+# https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/using-managed-origin-request-policies.html
 SITE=/etc/nginx/sites-available/launchpad
 # shellcheck disable=SC2016 # $host is nginx's variable, not the shell's
 PROXY='    proxy_pass http://127.0.0.1:8100;\n    proxy_http_version 1.1;\n    proxy_buffering off;\n    proxy_read_timeout 300s;\n    proxy_set_header Host $host;\n    proxy_set_header X-Forwarded-Proto https;'
@@ -81,6 +97,11 @@ if ! grep -q 'location /mcp' "$SITE" || ! grep -q 'location /.well-known/oauth-'
 fi
 
 if grep -q '^LAUNCHPAD_MCP_ASSERTION_KEY_FILE=' "$ENV_FILE"; then
+  # the backend already trusts the key: a rebuilt site file must not have lost the strip
+  awk -v mode=check -f "$MCP_DIR/deploy/nginx-assertion-strip.awk" "$SITE" || {
+    echo "public /api forwards X-Launchpad-Assertion: re-run deploy/assertion-setup.sh" >&2
+    exit 65
+  }
   systemctl restart launchpad-mcp
   for _ in $(seq 1 20); do curl -fsS http://127.0.0.1:8100/healthz >/dev/null 2>&1 && break; sleep 1; done
   curl -fsS http://127.0.0.1:8100/healthz && echo && log "installed"

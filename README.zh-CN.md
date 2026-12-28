@@ -247,6 +247,7 @@ export LAUNCHPAD_AUTH_ALLOWED_EMAIL_DOMAINS='["your-company.com"]'   # 白名单
 | [docs/studio-integration.md](docs/studio-integration.md) | Strands Studio（方式C）集成 |
 | [docs/agent-runbook-dev.md](docs/agent-runbook-dev.md) | 面向 Agent 的运维手册：本地 dev 模式启动与验证 |
 | [docs/agent-runbook-prod.md](docs/agent-runbook-prod.md) | 面向 Agent 的运维手册：prod 模式启动（launcher + systemd）、更新流程、沙盒姿态 |
+| [docs/mcp.zh-CN.md](docs/mcp.zh-CN.md) | **MCP 服务器**：供 AWS Quick 和 Kiro 使用的平台与 Agent-DLC 工具，包括登录、个人访问令牌、部署和 CloudFront 设置（[English](docs/mcp.md)） |
 
 ## 成本说明
 

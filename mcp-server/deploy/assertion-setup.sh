@@ -8,8 +8,10 @@
 # Ed25519 key -> /etc/launchpad-mcp/assertion.key (root:launchpad-mcp 0640);
 #   its public half, the SSO providers whose people may be named, and the sign-in
 #   hand-off return URL (<public-url>/mcp/oauth/callback) -> backend EnvironmentFile
-#   /etc/launchpad-backend-mcp.env; nginx strips X-Launchpad-Assertion on public /api
-#   traffic; backend, then MCP restart. Local console accounts need no provider id.
+#   /etc/launchpad-backend-mcp.env (loaded by the drop-in
+#   launchpad-backend.service.d/mcp-assertion.conf). Before that, nginx is made to strip
+#   X-Launchpad-Assertion on every location that serves /api (nginx-assertion-strip.awk);
+#   then backend, then MCP restart. Local console accounts need no provider id.
 # There is no fallback mode: to take MCP offline, `systemctl disable --now launchpad-mcp`.
 set -Eeuo pipefail
 APP=/home/ubuntu/agentcore_launchpad
@@ -46,6 +48,31 @@ PUB_DER="$(openssl pkey -in "$KEY" -pubout -outform DER | base64 -w0)"
 KID="$(echo "$PUB_DER" | base64 -d | sha256sum | cut -c1-12)"
 PUB="$(echo "$PUB_DER" | base64 -d | tail -c 32 | base64 -w0 | tr '+/' '-_' | tr -d '=')"
 
+# nginx first: the backend must never trust the key while a public /api location can
+# still pass a client's own X-Launchpad-Assertion through. Every location that serves
+# /api (or proxies to :8000) gets `proxy_set_header X-Launchpad-Assertion "";`; one that
+# already has it is left alone, and the run stops if any is still missing.
+STRIP_AWK=$APP/mcp-server/deploy/nginx-assertion-strip.awk
+NEW_SITE="$(mktemp)"
+awk -v mode=fix -f "$STRIP_AWK" "$SITE" >"$NEW_SITE" || true
+if ! cmp -s "$NEW_SITE" "$SITE"; then
+  log "nginx: clear X-Launchpad-Assertion on every public /api location"
+  BAK="$SITE.bak-$(date -u +%Y%m%d%H%M%S)"
+  cp -p "$SITE" "$BAK"
+  cat "$NEW_SITE" >"$SITE"   # in place: keeps the file's owner and mode
+  if ! nginx -t; then
+    cat "$BAK" >"$SITE"; rm -f "$NEW_SITE"
+    echo "nginx -t failed; $SITE restored from $BAK" >&2; exit 65
+  fi
+  systemctl reload nginx
+fi
+rm -f "$NEW_SITE"
+awk -v mode=check -f "$STRIP_AWK" "$SITE" || {
+  echo "a location in $SITE that serves /api still forwards X-Launchpad-Assertion;" \
+    "add proxy_set_header X-Launchpad-Assertion \"\"; to it and re-run" >&2
+  exit 65
+}
+
 log "backend accepts kid $KID (SSO providers: [${IDPS}])"
 umask 077
 printf 'LAUNCHPAD_MCP_ASSERTION_KEYS={"%s":"%s"}\nLAUNCHPAD_MCP_ASSERTION_IDPS=[%s]\nLAUNCHPAD_MCP_AUTHORIZE_REDIRECT_URIS=["%s/mcp/oauth/callback"]\n' \
@@ -54,13 +81,6 @@ chmod 0600 "$BE_ENV"
 install -d -m 0755 "$(dirname "$DROP")"
 printf '[Service]\nEnvironmentFile=%s\n' "$BE_ENV" >"$DROP"; chmod 0644 "$DROP"
 systemctl daemon-reload
-
-if ! grep -q 'X-Launchpad-Assertion' "$SITE"; then
-  log "nginx: clear X-Launchpad-Assertion on public /api"
-  cp -p "$SITE" "$SITE.bak-$(date -u +%Y%m%d%H%M%S)"
-  sed -i '/location ~ \^\/(api|v1)\/ {/a\    proxy_set_header X-Launchpad-Assertion "";' "$SITE"
-  nginx -t && systemctl reload nginx
-fi
 
 set +e
 runuser -u ubuntu -- env HOME=/home/ubuntu PATH=/usr/local/bin:/usr/bin:/bin \

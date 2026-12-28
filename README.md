@@ -290,6 +290,7 @@ For terminal-attached development, use `make dev` and stop it with `Ctrl+C`.
 | [docs/studio-integration.md](docs/studio-integration.md) | Strands Studio (方式C) integration |
 | [docs/agent-runbook-dev.md](docs/agent-runbook-dev.md) | Agent-operable runbook: start/verify the stack in local dev mode |
 | [docs/agent-runbook-prod.md](docs/agent-runbook-prod.md) | Agent-operable runbook: prod-mode startup (launcher + systemd), update recipe, sandbox posture |
+| [docs/mcp.md](docs/mcp.md) | **MCP server** — Platform and Agent-DLC tools for AWS Quick and Kiro: sign-in, PATs, deployment, CloudFront ([中文](docs/mcp.zh-CN.md)) |
 
 ## Cost notes
 

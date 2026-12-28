@@ -9,6 +9,9 @@ Launchpad console `/api`:
 | `/mcp/adlc` | `launchpad-adlc` | Agent-DLC workflow: Stage 1 fishbone diagnosis -> criteria & golden set -> candidate -> evaluation -> calibration -> release gate -> release -> continuous watch, tracked per `agent_id` |
 | `/mcp` | alias of `/mcp/adlc` | Kept for backward compatibility |
 
+Deployment, the identity model, CloudFront settings and client setup (AWS Quick, Kiro):
+[docs/mcp.md](../docs/mcp.md) ([中文](../docs/mcp.zh-CN.md)).
+
 ## How clients connect
 
 - **Quick, Kiro IDE and other OAuth-capable MCP clients**: enter only the MCP URL
@@ -74,7 +77,9 @@ Configure the matching public key on the backend with
 `LAUNCHPAD_MCP_ASSERTION_KEYS={"<kid>":"<base64url-raw-ed25519-pub>"}`, and list SSO
 providers whose people may be named in `LAUNCHPAD_MCP_ASSERTION_IDPS`. On the reverse
 proxy, strip `X-Launchpad-Assertion` from public `/api` traffic so external clients
-cannot forge assertions (`deploy/assertion-setup.sh` does all of this).
+cannot forge assertions (`deploy/assertion-setup.sh` does all of this; it adds
+`proxy_set_header X-Launchpad-Assertion "";` to every nginx location that serves `/api`,
+using `deploy/nginx-assertion-strip.awk`).
 
 ## Security model
 
@@ -155,6 +160,8 @@ uv run --directory ../backend python ../mcp-server/scripts/gen_openapi.py
 # Host installation (idempotent systemd + nginx setup), then the signing key
 sudo bash mcp-server/deploy/install.sh https://<mcp-host> https://<console-url>
 sudo bash mcp-server/deploy/assertion-setup.sh [<sso-provider-id> ...]
+# Check routing, metadata and the assertion strip through the public origin (no credentials)
+bash mcp-server/deploy/verify.sh https://<mcp-host>
 ```
 
 To add a tool, declare it in `launchpad_mcp/catalog.py` (and classify any newly opened
