@@ -428,3 +428,76 @@ box the same way as dev, with these prod-specific readings:
   `launchpad-workspace-role` CloudFormation stack; nothing on this box needs
   to change. The workspace row then fails with an actionable 502
   (`workspace.assume_role_failed`) until detached.
+
+## 8. MCP server
+
+The optional `launchpad-mcp` unit serves `/mcp*` and `/.well-known/oauth-*` on
+127.0.0.1:8100 behind the same nginx. What it is, the identity model and client setup:
+[mcp.md](mcp.md). Key facts before touching it:
+
+- Unit `launchpad-mcp`: `User=launchpad-mcp` (system user, not `ubuntu`),
+  `EnvironmentFile=/etc/launchpad-mcp.env`, state in `/var/lib/launchpad-mcp/`
+  (`store.db` = OAuth clients, token hashes, fishbones; `audit.jsonl`), network limited
+  to localhost (`IPAddressAllow=localhost`, `IPAddressDeny=any`).
+- The backend trusts its signing key through the drop-in
+  `launchpad-backend.service.d/mcp-assertion.conf` → `/etc/launchpad-backend-mcp.env`
+  (`LAUNCHPAD_MCP_ASSERTION_KEYS`, `LAUNCHPAD_MCP_ASSERTION_IDPS`,
+  `LAUNCHPAD_MCP_AUTHORIZE_REDIRECT_URIS`): the same drop-in pattern as
+  `public-base-url.conf` above. Keep it across updates.
+- nginx clears `X-Launchpad-Assertion` in every location that serves `/api`. Losing that
+  line while the drop-in is loaded lets a client hand the backend its own assertion.
+- Both deploy scripts hard-code the checkout `/home/ubuntu/agentcore_launchpad`. On a
+  box whose checkout lives elsewhere (the update recipe above uses
+  `/home/ubuntu/workspace/agentcore_launchpad`), the scripts do not work unchanged.
+
+```bash
+# install (idempotent; public URL = console origin behind one nginx)
+cd /home/ubuntu/agentcore_launchpad
+sudo bash mcp-server/deploy/install.sh https://<public-host> https://<public-host>
+sudo bash mcp-server/deploy/assertion-setup.sh [<sso-provider-id> ...]   # restarts backend, then MCP
+bash mcp-server/deploy/verify.sh https://<public-host>                    # every line PASS
+sudo bash mcp-server/deploy/verify.sh https://<public-host>               # + the nginx -T strip check
+```
+
+`assertion-setup.sh` runs the in-flight probe before it restarts the backend and stops
+with exit `67` when the probe says `3`; re-run it once the work finishes. Exit `65`
+means a location serving `/api` could not be given the strip line: the script names it,
+and nothing was trusted yet.
+
+**Update.** Run the console's update recipe (or `update.sh`) first. If the delta touched
+`mcp-server/`, re-run `install.sh` with the same two URLs afterwards: it runs
+`uv sync --frozen --no-dev`, reinstalls the unit and logrotate file, checks the nginx
+strip and restarts `launchpad-mcp`. A delta that touched only `backend/` needs nothing
+here.
+
+**Restart order.** Backend first, then MCP (the unit is `After=` and `Wants=`
+`launchpad-backend`). A backend restart drops every pending MCP sign-in (`lp_code`s and
+the assertion `jti` cache are per process): people who were mid-sign-in start again.
+Issued MCP tokens are kept in `store.db` and survive both restarts.
+
+```bash
+sudo systemctl restart launchpad-backend && curl -fsS localhost:8000/api/health
+sudo systemctl restart launchpad-mcp && curl -fsS localhost:8100/healthz
+```
+
+**Logs.**
+
+```bash
+sudo journalctl -u launchpad-mcp --since "10 min ago" -q            # startup errors, tracebacks
+sudo tail -n 20 /var/lib/launchpad-mcp/audit.jsonl                   # tool calls, refusals, sign-ins
+sudo journalctl -u launchpad-backend --since "10 min ago" -q | grep -i mcp
+```
+
+A unit that will not start with `LAUNCHPAD_MCP_ASSERTION_KEY_FILE is not set` has not
+had `assertion-setup.sh` run. A public endpoint gets scanned: `refused` lines with
+`auth.missing_token` in `audit.jsonl` are background noise.
+
+**Rollback.**
+
+| Goal | Do |
+|---|---|
+| Take MCP offline, keep everything else | `sudo systemctl disable --now launchpad-mcp`; `/mcp*` then has no upstream, the console is unaffected |
+| Also stop the backend trusting the key | `sudo rm /etc/systemd/system/launchpad-backend.service.d/mcp-assertion.conf /etc/launchpad-backend-mcp.env && sudo systemctl daemon-reload`, then restart the backend (in-flight probe first). The header is ignored and `/api/auth/mcp-authorize` answers `404` |
+| Back out an MCP code update | Move the checkout back to the previously deployed sha (the console's own rollback), then re-run `install.sh` |
+| Back out an nginx change | Each script change leaves `/etc/nginx/sites-available/launchpad.bak-<UTC stamp>`; copy it back, `sudo nginx -t && sudo systemctl reload nginx` |
+| Rotate the signing key | `sudo rm /etc/launchpad-mcp/assertion.key`, re-run `assertion-setup.sh`: new key and kid, backend then MCP restart. Issued MCP tokens stay valid |
