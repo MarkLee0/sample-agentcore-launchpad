@@ -24,9 +24,10 @@ import time
 from dataclasses import dataclass
 from datetime import datetime
 from typing import Any
+from urllib.parse import urlencode
 
-from fastapi import APIRouter, Request, Response
-from fastapi.responses import JSONResponse
+from fastapi import APIRouter, HTTPException, Request, Response
+from fastapi.responses import JSONResponse, RedirectResponse
 from pydantic import BaseModel, Field
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
@@ -36,7 +37,7 @@ from app.core.config import Settings, get_settings
 from app.core.db import DEFAULT_WORKSPACE_ID, SessionLocal
 from app.core.errors import AppError, envelope
 from app.models.ledger import User
-from app.services import admin_credential, auth_throttle, mcp_assertion
+from app.services import admin_credential, auth_throttle, mcp_assertion, mcp_authorize
 from app.services import users as users_service
 from app.services.audit import OUTCOME_REFUSED, record_audit_event
 
@@ -58,6 +59,10 @@ _OPEN_API_PATHS = {
     # the login page's identity-provider buttons (sso §2.6)
     "/api/auth/providers",
     "/api/health",
+    # the MCP sign-in hand-off: the browser leg answers "sign in first" itself, the
+    # exchange carries the MCP server's signed token (services/mcp_authorize.py)
+    "/api/auth/mcp-authorize",
+    "/api/auth/mcp-authorize/exchange",
 }
 # the OIDC and SAML redirect legs (sso §2.2): the browser arrives without a session by
 # design; SCIM (sso §2.4) carries its own bearer token, checked by its router
@@ -344,17 +349,22 @@ def resolve_identity(
 
 
 def _assertion_identity(token: str, settings: Settings, db: Session | None) -> Identity | None:
-    """The person an MCP assertion names, as an SSO sign-in would resolve them, or None.
-    Administrators and stewards are refused: through the MCP nobody bypasses projects."""
+    """The person an MCP assertion names, or None: by `(idp, subject)` as an SSO sign-in
+    would resolve them, or by `users.id` (the local form; the row-less built-in admin can
+    never be named). Administrators and stewards are refused: through the MCP nobody
+    bypasses projects."""
     claims = mcp_assertion.verify(token, settings)
     if claims is None:
         return None
     owned = db is None
     session = db or SessionLocal()
     try:
-        user = session.scalars(select(User).where(
-            User.external_idp_id == claims.idp, User.external_subject == claims.subject
-        )).first()
+        if claims.uid is not None:
+            user = session.get(User, claims.uid)
+        else:
+            user = session.scalars(select(User).where(
+                User.external_idp_id == claims.idp, User.external_subject == claims.subject
+            )).first()
         if user is None or user.status != "active" or users_service.is_expired(user):
             return None
         if user.role in users_service.PLATFORM_ROLES:
@@ -915,3 +925,108 @@ def logout(request: Request, response: Response) -> dict[str, Any]:
     if end_session_url:
         return {"ok": True, "end_session_url": end_session_url}
     return {"ok": True}
+
+
+# ── sign-in hand-off to a companion MCP server (services/mcp_authorize.py) ──────
+
+class McpExchangeRequest(BaseModel):
+    exchange: str = ""
+
+
+def _mcp_authorize_settings() -> Settings:
+    settings = get_settings()
+    if not (enabled(settings) and mcp_authorize.enabled(settings)):
+        raise HTTPException(status_code=404)
+    return settings
+
+
+def _mcp_privileged() -> AppError:
+    return AppError(
+        "auth.mcp_privileged",
+        "Administrator and steward accounts cannot sign in to the MCP server; "
+        "use a role account",
+        status_code=403,
+    )
+
+
+def _mcp_journal(action: str, actor: str, user_id: str | None, target: str,
+                 *, refused: bool) -> None:
+    record_audit_event(
+        workspace_id=DEFAULT_WORKSPACE_ID, actor=actor, actor_user_id=user_id,
+        action=action, target=target, project_id=None,
+        **({"outcome": OUTCOME_REFUSED} if refused else {}))
+
+
+@router.get("/mcp-authorize")
+def mcp_authorize_start(
+    request: Request, request_id: str = "", redirect_uri: str = ""
+) -> Response:
+    """The browser leg: a signed-in person's console session becomes a one-time code
+    sent to the MCP server's allow-listed `redirect_uri`. Open in the middleware (no
+    session means "sign in first", not 401); only a browser session counts here."""
+    settings = _mcp_authorize_settings()
+    if not mcp_authorize.valid_request(settings, request_id, redirect_uri):
+        raise AppError("auth.mcp_authorize_invalid",
+                       "Invalid request_id or redirect_uri", status_code=400)
+    identity = resolve_identity(request, settings)
+    if identity is None or identity.via_mcp:
+        back = "/api/auth/mcp-authorize?" + urlencode(
+            {"request_id": request_id, "redirect_uri": redirect_uri})
+        # the console's post-login return (`frontend/src/lib/login-redirect.ts`)
+        return RedirectResponse("/login?" + urlencode({"next": back}), status_code=302)
+    target = f"request:{request_id} redirect:{redirect_uri}"
+    if identity.role in users_service.PLATFORM_ROLES or identity.user_id is None:
+        _mcp_journal("auth.mcp_authorize_refused", identity.username, identity.user_id,
+                     target, refused=True)
+        raise _mcp_privileged()
+    code = mcp_authorize.CODES.issue(identity.user_id, request_id, redirect_uri)
+    _mcp_journal("auth.mcp_authorize_issued", identity.username, identity.user_id, target,
+                 refused=False)
+    joiner = "&" if "?" in redirect_uri else "?"
+    location = redirect_uri + joiner + urlencode({"lp_code": code, "request_id": request_id})
+    return RedirectResponse(location, status_code=302)
+
+
+@router.post("/mcp-authorize/exchange")
+def mcp_authorize_exchange(req: McpExchangeRequest) -> dict[str, Any]:
+    """The server-to-server leg: the MCP server trades a code for the person it names.
+
+    No cookie: the body's token is signed with the MCP server's `mcp_assertion_keys`
+    key. The code is burned on the first attempt, even a failed one, and a failure
+    never says which check failed."""
+    settings = _mcp_authorize_settings()
+    invalid = AppError("auth.mcp_exchange_invalid", "Invalid exchange", status_code=400)
+    code = mcp_assertion.unverified_code(req.exchange)
+    grant = mcp_authorize.CODES.take(code) if code else None
+    claims = mcp_assertion.verify_exchange(req.exchange, settings)
+    if claims is None or grant is None or (claims.request_id, claims.redirect_uri) != (
+        grant.request_id, grant.redirect_uri
+    ):
+        if claims is not None or grant is not None:  # unsigned noise is not journaled
+            _mcp_journal("auth.mcp_exchange_refused", "mcp", grant.user_id if grant else None,
+                         f"request:{claims.request_id if claims else '-'}", refused=True)
+        raise invalid
+    db = SessionLocal()
+    try:
+        user = db.get(User, grant.user_id)
+        if user is None or user.status != "active" or users_service.is_expired(user):
+            _mcp_journal("auth.mcp_exchange_refused", "mcp", grant.user_id,
+                         f"request:{claims.request_id}", refused=True)
+            raise invalid
+        target = f"request:{claims.request_id} redirect:{claims.redirect_uri}"
+        if user.role in users_service.PLATFORM_ROLES:
+            _mcp_journal("auth.mcp_exchange_refused", user.username, user.id, target,
+                         refused=True)
+            raise _mcp_privileged()
+        _mcp_journal("auth.mcp_exchange_ok", user.username, user.id, target, refused=False)
+        return {
+            "uid": user.id,
+            "username": user.username,
+            "role": user.role,
+            "email": user.email,
+            "account_source": _account_source(user),
+            "external_idp_id": user.external_idp_id or None,
+            "external_subject": user.external_subject or None,
+        }
+    finally:
+        db.close()

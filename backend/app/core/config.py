@@ -96,6 +96,10 @@ class Settings(BaseSettings):
     mcp_assertion_issuer: str = "launchpad-mcp"
     mcp_assertion_audience: str = "launchpad-via-mcp"
     mcp_assertion_idps: list[str] = []
+    # The MCP server's sign-in hand-off (services/mcp_authorize.py): the exact
+    # `redirect_uri`s `GET /api/auth/mcp-authorize` may send a one-time code to;
+    # empty = the hand-off is off (404). Needs `mcp_assertion_keys` too.
+    mcp_authorize_redirect_uris: list[str] = []
 
     # An unauthenticated console refuses non-loopback callers (T1). This is the
     # explicit "I accept an open console on a reachable interface" override; the

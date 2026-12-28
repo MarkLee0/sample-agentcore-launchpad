@@ -2,7 +2,7 @@ import { lazy, type ReactNode, useEffect, useState } from "react";
 import { BrowserRouter, Navigate, Route, Routes, useLocation, useParams } from "react-router-dom";
 
 import { ToastProvider } from "./components";
-import { AUTH_PATHS, loginRedirectTarget } from "./lib/login-redirect";
+import { AUTH_PATHS, isServerReturn, loginRedirectTarget } from "./lib/login-redirect";
 import { useUiVersion } from "./lib/ui-version";
 import { RouteChunk } from "./layout/RouteChunk";
 import { Shell } from "./layout/Shell";
@@ -222,7 +222,12 @@ function V2OrClassic({ classic, toV2 }: { classic: ReactNode; toV2: (search: str
  */
 function AuthPathRedirect() {
   const { search } = useLocation();
-  return <Navigate to={loginRedirectTarget(search)} replace />;
+  const target = loginRedirectTarget(search);
+  const server = isServerReturn(target);
+  useEffect(() => {
+    if (server) window.location.replace(target);
+  }, [server, target]);
+  return server ? null : <Navigate to={target} replace />;
 }
 
 /** The index route honours the operator's remembered console choice. */

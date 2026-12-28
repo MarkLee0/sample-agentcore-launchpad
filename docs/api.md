@@ -1959,13 +1959,34 @@ per-request Ed25519 JWT in `X-Launchpad-Assertion` (`typ: launchpad-mcp+jwt`,
 `mcp_assertion_idps` are configured. The header is ignored when unconfigured, cannot
 be combined with a `launchpad_session` cookie, refuses `admin`/`steward` accounts
 (`401`), strips human-decision permissions (`MCP_FORBIDDEN`), and returns `403
-auth.mcp_console_only` on console-only routes.
+auth.mcp_console_only` on console-only routes. The assertion names the person in
+exactly one of two forms, and an assertion with both or neither is refused (`401`):
+`idp` + `sub` (an SSO-linked account, resolved by `(external_idp_id,
+external_subject)`; `idp` must be in `mcp_assertion_idps`) or `uid` (a `users.id`,
+1-64 chars, which also names local accounts). The config-only built-in admin has no
+`users` row and can never be named.
+
+**MCP sign-in hand-off (optional).** A companion MCP server learns who its user is
+from a console sign-in, without a password of its own: the browser visits
+`GET /api/auth/mcp-authorize`, the console sends it back to the MCP server with a
+one-time `lp_code`, and the MCP server trades that code once, server to server, for
+the account. On when `mcp_authorize_redirect_uris` (env
+`LAUNCHPAD_MCP_AUTHORIZE_REDIRECT_URIS`, a JSON list) and `mcp_assertion_keys` are
+both set; otherwise both routes answer `404`. A code is 32 random bytes (base64url),
+valid 60 s, single use, and bound to `(user, request_id, redirect_uri)`. Only its
+sha256 is held, in the backend process's memory (like the assertion `jti` cache), so
+a restart drops outstanding codes. Both routes are open in the middleware and carry
+their own credential. Journal: `auth.mcp_authorize_issued`, `auth.mcp_authorize_refused`,
+`auth.mcp_exchange_ok` and `auth.mcp_exchange_refused` (a token that is neither signed by
+a configured key nor names a live code is not journaled).
 
 | Method | Path | Auth | Result |
 |---|---|---|---|
 | `GET` | `/api/auth/status` | open | `{auth_required, authenticated, registration_enabled, registration_requires_approval, username, role, email, account_expires_at, permissions, builtin, version: {sha}}` (`version.sha`: the running console commit, so an open tab notices an online update) — identity fields are null (`permissions`: `[]`) until authenticated |
 | `POST` | `/api/auth/login` | open | Sets the `launchpad_session` cookie (12h, clamped to the account validity) and echoes the identity |
 | `POST` | `/api/auth/register` | open | `201` — creates a `member` account; by default `status=pending` with `expires_at=null` until an admin approves it, then valid for `auth_registration_valid_days` (default 7) |
+| `GET` | `/api/auth/mcp-authorize?request_id=&redirect_uri=` | session cookie, read by the route | The MCP sign-in hand-off's browser leg. `request_id` is 16-128 chars of `[A-Za-z0-9_-]`, and `redirect_uri` must equal one `mcp_authorize_redirect_uris` entry exactly (no normalisation); otherwise `400 auth.mcp_authorize_invalid`. Without a browser session (an `X-Launchpad-Assertion` does not count), `302` to `/login?next=<this URL>`, and the console loads it again after sign-in. An `admin` or `steward` session (the built-in admin too) answers `403 auth.mcp_privileged` (journaled `auth.mcp_authorize_refused`). Otherwise `302` to `redirect_uri?lp_code=<code>&request_id=<request_id>` (`&` when `redirect_uri` already has a query) |
+| `POST` | `/api/auth/mcp-authorize/exchange` | MCP server's signed token, no cookie | Body `{"exchange": "<JWT>"}`: `alg: EdDSA`, `typ: launchpad-mcp-exchange+jwt`, a `kid` of `mcp_assertion_keys`, `iss` = `mcp_assertion_issuer`, `aud: launchpad-mcp-exchange`, lifetime `<= 60 s`, one-time `jti`, and claims `lp_code`, `request_id`, `redirect_uri`. → `200 {uid, username, role, email, account_source, external_idp_id, external_subject}` (the last two `null` for a local account). The code is consumed on the first attempt, even a failed one. `400 auth.mcp_exchange_invalid` for any bad token, wrong `request_id` or `redirect_uri`, used or expired code, or an account no longer active, without saying which; `403 auth.mcp_privileged` when the account is now `admin` or `steward` |
 | `POST` | `/api/auth/logout` | session | Clears the cookie |
 | `POST` | `/api/auth/password` | session | `{current_password, new_password}` — the signed-in account changes its own password (register's policy). For the built-in admin the new password is stored as a hash override that replaces the configured `auth_password`. Every other session of the account ends; the caller's cookie is re-issued. `auth.invalid_current_password` (400), `auth.not_enabled` (400, no gate) |
 | `GET` | `/api/users?q=&status=all\|pending\|active\|expired\|disabled&role=&project=&group=&limit=&offset=` | admin | Paged account list with derived `state` / `days_remaining`, plus `builtin` — the built-in admin (id `builtin-admin`, `password_source: config\|console`) when it matches the search and state filter; it is outside `items` / `total`. Each item carries `projects[{id, name, status, is_default, role, sources[{source, role_key}]}]` (direct and group memberships; `role` is the direct role, else the group's) and `groups[{id, name, role, archived}]`. `role` filters the global role (`422 users.invalid_role` for an unknown one). `project` keeps the accounts that are members of that project, directly or through its group (not the admin bypass). `group` keeps the group's members. `project_id` / `group_id` are accepted as aliases. An unknown project or group is 404. A `project` or `group` filter leaves the built-in admin out, since it holds no membership |
