@@ -2414,6 +2414,17 @@ HUB_GLOBAL_PREFIXES = (*HUB_GLOBAL_PREFIXES, "/api/nav")
 WORKSPACE_EXEMPT = WORKSPACE_EXEMPT | frozenset(NAV_SETTINGS_ROUTES)
 ADMIN_SPLIT.update({("PUT", "/api/nav/hidden-modules"): ADMIN_DATA})
 
+# ---- how to reach the companion MCP server (routers/mcp_connect.py) ----
+# Hub-global and read-only: every signed-in account reads the MCP entry URLs and whether
+# it may sign in through MCP; an administrator also sees the backend-side setup (key ids,
+# return URLs), never a key. Nothing about MCP trust is writable from the console.
+MCP_CONNECT_ROUTES: dict[tuple[str, str], str] = {
+    ("GET", "/api/mcp/connect"): MEMBER,
+}
+ROUTE_POLICY.update(MCP_CONNECT_ROUTES)
+HUB_GLOBAL_PREFIXES = (*HUB_GLOBAL_PREFIXES, "/api/mcp")
+WORKSPACE_EXEMPT = WORKSPACE_EXEMPT | frozenset(MCP_CONNECT_ROUTES)
+
 # ---- the agent-project switch (services/agent_project_settings) ----
 # Hub-global: may a new agent be filed under a workspace `default` project? Both the
 # read and the write are the administrators'; a steward neither reads nor flips it

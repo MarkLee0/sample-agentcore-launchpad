@@ -154,6 +154,10 @@ const V3SystemUpdate = lazy(() =>
 const V3MenuSettings = lazy(() =>
   import("./v3/pages/menu-settings/MenuSettings").then((m) => ({ default: m.V3MenuSettings })),
 );
+// Configure → MCP access (routers/mcp_connect.py)
+const V3McpAccess = lazy(() =>
+  import("./v3/pages/mcp/McpAccess").then((m) => ({ default: m.V3McpAccess })),
+);
 const V3Knowledge = lazy(() => import("./v3/pages/Knowledge").then((m) => ({ default: m.V3Knowledge })));
 const V2Home = lazy(() => import("./v2/pages/Home").then((m) => ({ default: m.V2Home })));
 const V2DataCenter = lazy(() =>
@@ -437,6 +441,7 @@ export default function App() {
                 <Route path="models" element={<V3Models />} />
                 <Route path="system-update" element={<V3SystemUpdate />} />
                 <Route path="menu-settings" element={<V3MenuSettings />} />
+                <Route path="mcp-access" element={<V3McpAccess />} />
                 <Route path="identity" element={<V3Identity />} />
                 <Route path="fleet" element={<V3Fleet />} />
                 <Route path="announcements" element={<V3Announcements />} />

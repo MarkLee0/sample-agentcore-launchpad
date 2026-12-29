@@ -18389,6 +18389,58 @@
         "writeMessage": "请先输入消息。",
         "typeCode": "请先输入该变更的确认码。"
       }
+    },
+    "mcpAccess": {
+      "nav": "MCP 接入",
+      "title": "MCP 接入",
+      "sub": "通过 MCP 把 AWS Quick、Kiro 或脚本接到这个控制台。每次调用都以你的身份、按你的权限执行。",
+      "off": "这个控制台还没有启用 MCP。管理员需要在主机上运行 mcp-server/deploy/install.sh 和 assertion-setup.sh 开启（见 docs/mcp.zh-CN.md）。",
+      "youCan": "当前登录的是 {{user}}，这个账号可以通过 MCP 登录。",
+      "youCannot": "当前登录的是管理员账号 {{user}}。管理员和 steward 账号不能通过 MCP 登录。请先退出，再用角色账号（例如 developer、业务负责人）登录，然后再去 Quick 或 Kiro 授权。",
+      "entries": {
+        "title": "接入地址",
+        "platform": "平台",
+        "platformHint": "日常操作：智能体、对话、知识库、注册中心、记忆、观测。",
+        "adlc": "Agent-DLC",
+        "adlcHint": "上线流程：诊断、判据和黄金集、评估、校准、门禁、观测。",
+        "all": "全部",
+        "allHint": "一个地址包含两组工具，只在客户端能接受这么多工具时使用。"
+      },
+      "quick": {
+        "title": "在 AWS Quick 里接入",
+        "s1": "打开 Customize → Connectors → Create → Cloud connector，选择 Model Context Protocol （MCP）。",
+        "s2": "把上面的「平台」或「Agent-DLC」地址填为 MCP server endpoint。Quick 会自动发现登录方式并完成注册，不需要 client ID 或密钥。",
+        "s3": "点 Sign in，在同意页点 Continue to sign in，然后用角色账号登录这个控制台。",
+        "s4": "登录后等几分钟让工具同步，就可以在对话里使用。每个地址各建一个连接器。",
+        "doc": "AWS Quick：MCP 集成"
+      },
+      "kiro": {
+        "title": "在 Kiro 里接入",
+        "oauth": "Kiro IDE 和 Kiro CLI 用 OAuth 登录。把下面的内容加到 ~/.kiro/settings/mcp.json（用户级）或 .kiro/settings/mcp.json（工作区级）：",
+        "token": "Kiro Web、CI 和脚本改为在请求头里带个人访问令牌。令牌放在密钥里，不要写进文件：",
+        "doc": "Kiro：MCP 配置"
+      },
+      "tokens": {
+        "title": "个人访问令牌",
+        "body": "给不能用浏览器登录的客户端使用。令牌代表你本人，有效期最长 90 天，只显示一次，可以随时吊销。",
+        "open": "管理我的令牌"
+      },
+      "boundary": {
+        "title": "MCP 能做什么、不能做什么",
+        "decisions": "人工决策都留在控制台：签判据、签发布、黄金集入集、裁判校准、批准豁免、删除智能体。这些操作 MCP 工具只返回控制台链接。",
+        "admin": "管理员和 steward 账号会被拒绝，任何人都不能借 MCP 绕过项目边界。",
+        "sameRights": "其余调用都按你本人的项目权限校验，并以你的名字记入审计日志。",
+        "ssoOn": "单点登录（SSO）的账号也可以使用 MCP。",
+        "ssoOff": "目前只有控制台本地账号可以使用 MCP；单点登录账号需要管理员把其身份提供方加入白名单。"
+      },
+      "setup": {
+        "title": "后端配置（管理员可见）",
+        "keys": "受信任的 MCP 密钥 ID",
+        "redirects": "允许的登录回调地址",
+        "sso": "允许的 SSO 身份提供方",
+        "none": "无",
+        "howTo": "这些值由主机上的 mcp-server/deploy/assertion-setup.sh 设置，不能在控制台修改，因此控制台会话无法扩大后端信任的范围。"
+      }
     }
   },
   "models": {

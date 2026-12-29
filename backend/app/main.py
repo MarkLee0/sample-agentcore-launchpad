@@ -70,6 +70,7 @@ from app.routers.identity import router as identity_router
 from app.routers.invoke_access import router as invoke_access_router
 from app.routers.issues import router as issues_router
 from app.routers.knowledge import router as knowledge_router
+from app.routers.mcp_connect import router as mcp_connect_router
 from app.routers.mcp_reviews import router as mcp_reviews_router
 from app.routers.memory import router as memory_router
 from app.routers.memory_resources import router as memory_resources_router
@@ -293,6 +294,7 @@ def create_app(resume_jobs: bool = False) -> FastAPI:
     app.include_router(role_templates_router)
     app.include_router(my_access_router)  # GET /api/me/access: the caller's projects + keys
     app.include_router(nav_settings_router)  # the rail modules an administrator hid
+    app.include_router(mcp_connect_router)  # how to reach the companion MCP server
     app.include_router(agent_project_settings_router)  # may new agents use `default`?
     app.include_router(departments_router)  # departments (projects §2.1, §7.10)
     app.include_router(network_profiles_router)  # VPC network profiles (projects §12)

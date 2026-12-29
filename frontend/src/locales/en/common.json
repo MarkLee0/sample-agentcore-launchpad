@@ -18389,6 +18389,58 @@
         "writeMessage": "Write a message first.",
         "typeCode": "Type the change's code first."
       }
+    },
+    "mcpAccess": {
+      "nav": "MCP access",
+      "title": "MCP access",
+      "sub": "Connect AWS Quick, Kiro or a script to this console through MCP. Every call runs as you, with your own permissions.",
+      "off": "MCP is not enabled on this console. An administrator turns it on on the host with mcp-server/deploy/install.sh and assertion-setup.sh (docs/mcp.md).",
+      "youCan": "You are signed in as {{user}}. This account can sign in through MCP.",
+      "youCannot": "You are signed in as {{user}}, an administrator account. Administrator and steward accounts cannot sign in through MCP. Sign out, then sign in with a role account (for example a developer or business owner) before you authorize Quick or Kiro.",
+      "entries": {
+        "title": "Endpoints",
+        "platform": "Platform",
+        "platformHint": "Everyday operations: agents, chat, knowledge bases, registry, memory, observability.",
+        "adlc": "Agent-DLC",
+        "adlcHint": "The release flow: diagnosis, criteria and golden set, evaluation, calibration, release gate, watch.",
+        "all": "Both",
+        "allHint": "Both catalogs on one endpoint. Use it only when the client accepts this many tools."
+      },
+      "quick": {
+        "title": "Connect from AWS Quick",
+        "s1": "Open Customize → Connectors → Create → Cloud connector, and choose Model Context Protocol (MCP).",
+        "s2": "Paste the Platform or Agent-DLC endpoint above as the MCP server endpoint. Quick discovers the sign-in and registers itself; no client ID or secret is needed.",
+        "s3": "Choose Sign in. On the consent page choose Continue to sign in, then sign in to this console with a role account.",
+        "s4": "After the sign-in, wait a few minutes for the tools to sync, then use them in chat. Create one connector per endpoint.",
+        "doc": "AWS Quick: MCP integration"
+      },
+      "kiro": {
+        "title": "Connect from Kiro",
+        "oauth": "Kiro IDE and Kiro CLI sign in with OAuth. Add this to ~/.kiro/settings/mcp.json (user) or .kiro/settings/mcp.json (workspace):",
+        "token": "Kiro Web, CI and scripts send a personal access token in a header instead. Keep the token in a secret, never in the file:",
+        "doc": "Kiro: MCP configuration"
+      },
+      "tokens": {
+        "title": "Personal access tokens",
+        "body": "For clients that cannot sign in through a browser. A token acts as you, expires in at most 90 days, is shown once and can be revoked at any time.",
+        "open": "Manage my tokens"
+      },
+      "boundary": {
+        "title": "What MCP can and cannot do",
+        "decisions": "Human decisions stay in the console: signing criteria and releases, admitting golden cases, calibrating judges, approving waivers and deleting agents. MCP tools only return a console link for them.",
+        "admin": "Administrator and steward accounts are refused, so nobody bypasses project boundaries through MCP.",
+        "sameRights": "Every other call is checked against your own project permissions and recorded in the audit log under your name.",
+        "ssoOn": "Accounts that sign in with single sign-on can use MCP too.",
+        "ssoOff": "Only local console accounts can use MCP for now; single sign-on accounts need their identity provider allow-listed by an administrator."
+      },
+      "setup": {
+        "title": "Backend setup (administrators)",
+        "keys": "Trusted MCP key ids",
+        "redirects": "Allowed sign-in return URLs",
+        "sso": "SSO providers allowed",
+        "none": "none",
+        "howTo": "These values are set on the host by mcp-server/deploy/assertion-setup.sh and cannot be changed from the console, so a console session can never widen who the backend trusts."
+      }
     }
   },
   "models": {

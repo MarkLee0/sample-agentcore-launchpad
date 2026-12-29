@@ -1,4 +1,4 @@
-import { Building2, Cpu, DownloadCloud, EyeOff, FolderCog, FolderKanban, HardDrive, KeySquare, Landmark, PiggyBank, Tags, UserCog, Waypoints } from "lucide-react";
+import { Building2, Cpu, DownloadCloud, EyeOff, FolderCog, FolderKanban, HardDrive, KeySquare, Landmark, PiggyBank, PlugZap, Tags, UserCog, Waypoints } from "lucide-react";
 
 import { V2_NAV } from "../v2/nav";
 import { onlineToTasksUrl } from "../v2/pages/tasks/urls";
@@ -60,6 +60,9 @@ export const V3_ONLY: Record<string, V2NavItem[]> = {
     { to: "/v3/system-update", labelKey: "v3.systemUpdate.nav", icon: DownloadCloud, admin: true },
     // which rail entries and Command center sections everyone sees (services/nav_settings) — hub-global, admin-only
     { to: "/v3/menu-settings", labelKey: "v3.menuSettings.nav", icon: EyeOff, admin: true },
+    // how to connect AWS Quick / Kiro to the companion MCP server (routers/mcp_connect.py):
+    // read-only, every signed-in account (an administrator also sees the backend setup)
+    { to: "/v3/mcp-access", labelKey: "v3.mcpAccess.nav", icon: PlugZap },
   ],
 };
 

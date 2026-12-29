@@ -1325,6 +1325,11 @@
    "role": "perm:project.use",
    "scope": "project"
   },
+  "GET /api/mcp/connect": {
+   "billing": "-",
+   "role": "member",
+   "scope": "hub"
+  },
   "GET /api/me/access": {
    "billing": "-",
    "role": "member",

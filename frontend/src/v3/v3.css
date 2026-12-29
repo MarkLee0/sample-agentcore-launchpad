@@ -1152,3 +1152,6 @@ body.v3-body {
   .v3 .v3-deploy-stages td:last-child { grid-column: 2 / -1; font-size: 12px; }
 }
 .v3 .v3-ws .v3-sel.open { box-shadow: none; }
+
+/* Configure → MCP access (pages/mcp/McpAccess.tsx) */
+.v3 .v3-mcp-dim { color: var(--v3-text-3); font-size: 12.5px; }
