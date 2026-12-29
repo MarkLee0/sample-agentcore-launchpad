@@ -438,3 +438,122 @@ def test_console_refuses_an_unlisted_hand_off_uri(world, uri):
                                        params={"request_id": "r" * 20, "redirect_uri": uri},
                                        follow_redirects=False)
     assert resp.status_code == 404  # the fake keeps the C2 rule the server relies on
+
+
+# ── DCR rate limit and client cap ───────────────────────────────────────────
+def dcr(client, name="Kiro IDE", headers=None):
+    return client.post("/mcp/oauth/register", headers=headers or {}, json={
+        "client_name": name, "redirect_uris": [CLIENT_CB]})
+
+
+def from_ip(world, ip: str) -> TestClient:
+    return TestClient(world.asgi, base_url=BASE, client=(ip, 50000))  # OAuth routes only
+
+
+def refusals(world) -> list[dict]:
+    return [r for r in world.audit() if r.get("event") == "oauth.register_refused"]
+
+
+def test_dcr_rate_limit_answers_429_with_retry_after(tmp_path):
+    world = World(tmp_path, dcr_rate=(3, 600))
+    caller = from_ip(world, "203.0.113.7")
+    assert [dcr(caller).status_code for _ in range(3)] == [201, 201, 201]
+    over = dcr(caller, name="x" * 150)
+    assert over.status_code == 429 and over.json()["error"] == "too_many_requests"
+    assert 1 <= int(over.headers["retry-after"]) <= 600
+    (row,) = refusals(world)
+    assert row["reason"] == "rate_limited" and row["ip"] == "203.0.113.7"
+    assert row["client_name"] == "x" * 64 and "redirect_uris" not in row
+    assert world.app.auth.count_clients() == 3
+
+
+def test_dcr_rate_limit_is_per_address(tmp_path):
+    world = World(tmp_path, dcr_rate=(2, 600))
+    first = from_ip(world, "203.0.113.7")
+    assert [dcr(first).status_code for _ in range(3)] == [201, 201, 429]
+    assert dcr(from_ip(world, "198.51.100.9")).status_code == 201
+
+
+def test_dcr_retry_after_counts_down_to_the_oldest_hit():
+    window = oauth_mod.SlidingWindow(2, 600)
+    assert window.hit("a", now=1000.0) == 0 and window.hit("a", now=1100.0) == 0
+    assert window.hit("a", now=1200.0) == 400  # the hit at 1000 leaves at 1600
+    assert window.hit("a", now=1599.5) == 1
+    assert window.hit("a", now=1600.0) == 0  # 1000 left the window
+
+
+def test_dcr_spoofed_forwarded_for_from_a_remote_peer_is_ignored(tmp_path):
+    world = World(tmp_path, dcr_rate=(2, 600))
+    remote = from_ip(world, "203.0.113.7")
+    codes = [dcr(remote, headers={"X-Forwarded-For": f"10.0.0.{i}"}).status_code
+             for i in range(3)]
+    assert codes == [201, 201, 429]
+    assert refusals(world)[0]["ip"] == "203.0.113.7"
+
+
+def test_dcr_forwarded_for_from_the_local_proxy_is_used(tmp_path):
+    world = World(tmp_path, dcr_rate=(1, 600))
+    proxy = from_ip(world, "127.0.0.1")
+    hop = {"X-Forwarded-For": "198.51.100.9, 127.0.0.1"}
+    assert dcr(proxy, headers=hop).status_code == 201
+    assert dcr(proxy, headers=hop).status_code == 429
+    assert refusals(world)[0]["ip"] == "198.51.100.9"
+    assert dcr(proxy, headers={"X-Forwarded-For": "203.0.113.7"}).status_code == 201
+    # A first hop that is not an IP falls back to the peer.
+    assert dcr(proxy, headers={"X-Forwarded-For": "evil, 1.2.3.4"}).status_code == 201
+    assert dcr(proxy, headers={"X-Forwarded-For": "junk"}).status_code == 429
+    assert refusals(world)[-1]["ip"] == "127.0.0.1"
+
+
+def _age_clients(world, days: float) -> None:
+    world.app.auth._db.execute("UPDATE oauth_clients SET created_at = ?",
+                               (time.time() - days * 86400,))
+
+
+def test_dcr_cap_prunes_only_stale_clients_without_live_rows(tmp_path):
+    world = World(tmp_path, dcr_max_clients=4, dcr_prune_days=30)
+    auth = world.app.auth
+    with TestClient(world.asgi, base_url=BASE) as mcp:
+        tokened, pending, coded, idle = (register(mcp) for _ in range(4))
+        _, challenge = pkce()
+        assert start(mcp, pending, challenge).status_code == 200  # a pending sign-in
+        auth.add_code(coded["client_id"], CLIENT_CB, challenge, BASE, {"uid": "u-alice"}, 60)
+        auth.issue("refresh", family="f1", client_id=tokened["client_id"], audience=BASE,
+                   resource=BASE, identity={"uid": "u-alice"}, ttl=3600)
+        _age_clients(world, 31)
+        fresh = register(mcp)  # at the cap: the idle stale client makes room
+        kept = {c["client_id"] for c in (tokened, pending, coded, fresh)}
+        assert auth.client(idle["client_id"]) is None
+        assert all(auth.client(cid) for cid in kept) and auth.count_clients() == 4
+        assert {"event": "oauth.clients_pruned", "count": 1}.items() <= world.audit()[-2].items()
+        # Nothing prunable now: a recent client and three held by live rows.
+        full = dcr(mcp, name="Quick")
+        assert full.status_code == 503 and full.json()["error"] == "temporarily_unavailable"
+        assert refusals(world)[-1]["reason"] == "client_cap"
+        assert refusals(world)[-1]["client_name"] == "Quick"
+        assert auth.count_clients() == 4
+
+
+def test_dcr_cap_keeps_young_clients_and_refuses_with_503(tmp_path):
+    world = World(tmp_path, dcr_max_clients=2, dcr_prune_days=30)
+    with TestClient(world.asgi, base_url=BASE) as mcp:
+        register(mcp)
+        register(mcp)
+        _age_clients(world, 29)  # unused but younger than the prune age
+        resp = dcr(mcp)
+        assert resp.status_code == 503 and resp.json()["error"] == "temporarily_unavailable"
+        assert world.app.auth.count_clients() == 2
+
+
+def test_dcr_cap_ignores_expired_and_revoked_rows(tmp_path):
+    world = World(tmp_path, dcr_max_clients=1, dcr_prune_days=30)
+    auth = world.app.auth
+    with TestClient(world.asgi, base_url=BASE) as mcp:
+        old = register(mcp)
+        _, row = auth.issue("access", family="f2", client_id=old["client_id"], audience=BASE,
+                            resource=BASE, identity={"uid": "u-alice"}, ttl=3600)
+        auth.revoke_once(row.id)
+        auth.add_code(old["client_id"], CLIENT_CB, "c" * 43, BASE, {"uid": "u-alice"}, -1)
+        _age_clients(world, 31)
+        assert dcr(mcp).status_code == 201
+        assert auth.client(old["client_id"]) is None

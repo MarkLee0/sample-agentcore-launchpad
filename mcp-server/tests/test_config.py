@@ -57,3 +57,21 @@ def test_ttls_are_configurable_and_pat_days_capped(env):
     env.setenv("LAUNCHPAD_MCP_REFRESH_TOKEN_TTL", "0")
     with pytest.raises(RuntimeError, match="REFRESH_TOKEN_TTL"):
         config.load()
+
+
+def test_dcr_limits_default_and_are_validated(env):
+    s = config.load()
+    assert (s.dcr_rate, s.dcr_max_clients, s.dcr_prune_days) == ((10, 600), 5000, 30)
+    env.setenv("LAUNCHPAD_MCP_DCR_RATE", "5/60")
+    env.setenv("LAUNCHPAD_MCP_DCR_MAX_CLIENTS", "100")
+    env.setenv("LAUNCHPAD_MCP_DCR_PRUNE_DAYS", "7")
+    s = config.load()
+    assert (s.dcr_rate, s.dcr_max_clients, s.dcr_prune_days) == ((5, 60), 100, 7)
+    for bad in ("10", "10/", "0/600", "10/0", "x/600", "-1/600"):
+        env.setenv("LAUNCHPAD_MCP_DCR_RATE", bad)
+        with pytest.raises(RuntimeError, match="DCR_RATE"):
+            config.load()
+    env.setenv("LAUNCHPAD_MCP_DCR_RATE", "5/60")
+    env.setenv("LAUNCHPAD_MCP_DCR_MAX_CLIENTS", "0")
+    with pytest.raises(RuntimeError, match="DCR_MAX_CLIENTS"):
+        config.load()

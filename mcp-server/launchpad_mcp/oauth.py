@@ -25,9 +25,13 @@ import base64
 import hashlib
 import hmac
 import html
+import ipaddress
 import json
+import math
 import re
+import threading
 import time
+from collections import deque
 from collections.abc import Callable
 from typing import Any
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
@@ -127,6 +131,48 @@ def valid_redirect_uri(uri: Any) -> bool:
     return parts.scheme == "https" or (parts.scheme == "http" and is_loopback(parts.hostname))
 
 
+def client_ip(peer: str | None, headers: dict[str, str]) -> str:
+    """The address a request came from. The first ``X-Forwarded-For`` hop is used only
+    when the immediate peer is loopback (the reverse proxy on this host) and it parses as
+    an IP; otherwise the peer address, so a remote caller cannot pick its own key."""
+    if is_loopback(peer):
+        first = headers.get("x-forwarded-for", "").split(",")[0].strip()
+        try:
+            return str(ipaddress.ip_address(first))
+        except ValueError:
+            pass
+    return peer or "unknown"
+
+
+class SlidingWindow:
+    """At most ``count`` hits per key within the last ``seconds``.
+
+    shortcut: in-process memory, so the limit is per server process and resets on
+    restart, and every hit sweeps idle keys (cost grows with the addresses active in one
+    window); fine for the single instance ``store.db`` already requires, move it into the
+    store (or the proxy) if the server ever runs more than one process.
+    """
+
+    def __init__(self, count: int, seconds: int):
+        self.count, self.seconds = count, seconds
+        self._hits: dict[str, deque[float]] = {}
+        self._lock = threading.Lock()
+
+    def hit(self, key: str, now: float | None = None) -> int:
+        """Record a hit; 0 when allowed, else the whole seconds until one is allowed."""
+        now = time.monotonic() if now is None else now
+        with self._lock:
+            for k in [k for k, q in self._hits.items() if q[-1] <= now - self.seconds]:
+                del self._hits[k]  # idle keys, so memory follows the active callers only
+            hits = self._hits.setdefault(key, deque())
+            while hits and hits[0] <= now - self.seconds:
+                hits.popleft()
+            if len(hits) >= self.count:
+                return max(1, math.ceil(hits[0] + self.seconds - now))
+            hits.append(now)
+            return 0
+
+
 def _cookies(headers: dict[str, str]) -> dict[str, str]:
     out: dict[str, str] = {}
     for part in headers.get("cookie", "").split(";"):
@@ -142,6 +188,7 @@ class OAuth:
         self.base = settings.public_url
         self.callback_url = self.base + "/mcp/oauth/callback"
         self.secure = self.base.startswith("https://")
+        self.dcr_limit = SlidingWindow(*settings.dcr_rate)
 
     # ── routing ─────────────────────────────────────────────────────────────
     def routes(self) -> dict[tuple[str, str], Callable]:
@@ -180,7 +227,9 @@ class OAuth:
             if body is None:
                 await json_reply(413, {"error": "request.too_large"}).send(send)
                 return
-        reply = await handler(path=path, query=query, headers=headers, body=body)
+        peer = (scope.get("client") or (None, None))[0]
+        reply = await handler(path=path, query=query, headers=headers, body=body,
+                              ip=client_ip(peer, headers))
         await reply.send(send)
 
     def resource_metadata_url(self, path: str) -> str:
@@ -213,14 +262,24 @@ class OAuth:
         })
 
     # ── RFC 7591 dynamic client registration ────────────────────────────────
-    async def register(self, body: bytes, **_: Any) -> _Reply:
+    async def register(self, body: bytes, ip: str, **_: Any) -> _Reply:
         def bad(text: str, error: str = "invalid_client_metadata") -> _Reply:
             return json_reply(400, {"error": error, "error_description": text})
 
         try:
             doc = json.loads(body or b"{}")
         except ValueError:
-            return bad("The body must be a JSON object.")
+            doc = None
+        raw_name = doc.get("client_name") if isinstance(doc, dict) else None
+        audit_name = raw_name[:64] if isinstance(raw_name, str) else None
+        wait = self.dcr_limit.hit(ip)
+        if wait:
+            self.audit.event("oauth.register_refused", reason="rate_limited", ip=ip,
+                             client_name=audit_name)
+            return json_reply(429, {
+                "error": "too_many_requests",
+                "error_description": "Too many client registrations from this address; "
+                                     "retry later."}, **{"retry-after": str(wait)})
         if not isinstance(doc, dict):
             return bad("The body must be a JSON object.")
         uris = doc.get("redirect_uris")
@@ -243,6 +302,13 @@ class OAuth:
         if not isinstance(name, str) or len(name) > 200:
             return bad("client_name must be a string of at most 200 characters.")
         name = "".join(ch for ch in name if ch.isprintable()).strip() or "MCP client"
+        if not self._room_for_a_client():
+            self.audit.event("oauth.register_refused", reason="client_cap", ip=ip,
+                             client_name=name[:64])
+            return json_reply(503, {
+                "error": "temporarily_unavailable",
+                "error_description": "This server holds the most client registrations it "
+                                     "allows; retry later or ask its operator."})
         client, secret = self.store.add_client(method, uris, grants, name)
         self.audit.event("oauth.client_registered", client_id=client.client_id, name=name,
                          auth_method=method, redirect_uris=uris)
@@ -258,6 +324,17 @@ class OAuth:
         if secret:
             out |= {"client_secret": secret, "client_secret_expires_at": 0}
         return json_reply(201, out)
+
+    def _room_for_a_client(self) -> bool:
+        """Below the client cap, pruning stale registrations first when at it."""
+        cap = self.settings.dcr_max_clients
+        if self.store.count_clients() < cap:
+            return True
+        cutoff = time.time() - self.settings.dcr_prune_days * 86400
+        pruned = self.store.prune_clients(cutoff)
+        if pruned:
+            self.audit.event("oauth.clients_pruned", count=pruned)
+        return self.store.count_clients() < cap
 
     # ── authorization endpoint ──────────────────────────────────────────────
     def _flow_cookie(self, value: str, max_age: int) -> str:

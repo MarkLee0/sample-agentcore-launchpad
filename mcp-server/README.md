@@ -95,6 +95,14 @@ using `deploy/nginx-assertion-strip.awk`).
   consent page (frame-busting headers), and completes only in the browser that started
   it, so a crafted link cannot hand a token to a client the person never saw.
 - PAT page forms carry a CSRF token; its session cookie is scoped to `/mcp/tokens`.
+- Dynamic client registration is open (clients register without credentials) but bounded:
+  each client IP may register `LAUNCHPAD_MCP_DCR_RATE` times per window (`429` with
+  `Retry-After` beyond that), and at `LAUNCHPAD_MCP_DCR_MAX_CLIENTS` clients the server
+  first deletes clients older than `LAUNCHPAD_MCP_DCR_PRUNE_DAYS` that no live token,
+  unused authorization code or pending sign-in refers to, then answers `503
+  temporarily_unavailable` if still full. The client IP is the first `X-Forwarded-For`
+  hop only when the request comes from loopback (nginx on the host), else the peer
+  address. The limit lives in process memory and resets on restart.
 - No shared secret, service account or administrator credential exists on this host.
 
 ## Configuration (environment)
@@ -112,6 +120,9 @@ using `deploy/nginx-assertion-strip.awk`).
 | `LAUNCHPAD_MCP_AUTH_CODE_TTL` | `60` | Seconds |
 | `LAUNCHPAD_MCP_LOGIN_TTL` | `600` | Seconds a pending sign-in waits for the console |
 | `LAUNCHPAD_MCP_PAT_MAX_DAYS` | `90` | Longest PAT lifetime (at most 90) |
+| `LAUNCHPAD_MCP_DCR_RATE` | `10/600` | Client registrations allowed per client IP, as `count/seconds` (sliding window) |
+| `LAUNCHPAD_MCP_DCR_MAX_CLIENTS` | `5000` | Most registered OAuth clients `store.db` holds |
+| `LAUNCHPAD_MCP_DCR_PRUNE_DAYS` | `30` | Age after which an unused client may be pruned to make room |
 | `LAUNCHPAD_MCP_STATE_DIR` | `/var/lib/launchpad-mcp` | Holds `audit.jsonl` and `store.db` |
 | `LAUNCHPAD_MCP_AUDIT_FILE`, `LAUNCHPAD_MCP_STORE_FILE` | under the state dir | Override either file |
 | `LAUNCHPAD_MCP_HOST`, `LAUNCHPAD_MCP_PORT` | `127.0.0.1`, `8100` | Listen address (loopback behind nginx) |
@@ -135,8 +146,9 @@ using `deploy/nginx-assertion-strip.awk`).
 Under `/var/lib/launchpad-mcp/` (or `LAUNCHPAD_MCP_STATE_DIR`):
 - `audit.jsonl`: one JSON line per tool call (token id and kind, OAuth client, console
   uid and username, workspace, project, tool, redacted arguments, backend calls,
-  outcome, duration), per refused request, and per sign-in / token event. Never a token
-  or code value.
+  outcome, duration), per refused request, per sign-in / token event, and per refused
+  (`oauth.register_refused`) or pruned (`oauth.clients_pruned`) client registration.
+  Never a token or code value.
 - `store.db`: SQLite store holding versioned Agent-DLC Stage 1 fishbone diagnoses,
   agent/job -> project lookup hints (both per workspace), OAuth clients, pending
   sign-ins, and token hashes.

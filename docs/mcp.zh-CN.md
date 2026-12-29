@@ -78,6 +78,7 @@ server {
     proxy_read_timeout 300s;
     proxy_set_header Host $host;
     proxy_set_header X-Forwarded-Proto https;
+    proxy_set_header X-Forwarded-For $remote_addr;
   }
   location /mcp {
     proxy_pass http://127.0.0.1:8100;
@@ -86,6 +87,7 @@ server {
     proxy_read_timeout 300s;
     proxy_set_header Host $host;
     proxy_set_header X-Forwarded-Proto https;
+    proxy_set_header X-Forwarded-For $remote_addr;
   }
   location ~ ^/(api|v1)/ {
     proxy_set_header X-Launchpad-Assertion "";
@@ -387,12 +389,20 @@ header that uses a secret. The oauth settings in mcp.json aren't used”（[Kiro
 - **断言不可能来自外部。** nginx 在每个提供 `/api` 的 location 清除 `X-Launchpad-Assertion`；断言最长 60 秒、只能用一次，
   签名密钥只存在于主机上。
 - **实时权限。** 每次工具调用都从 `GET /api/me/access` 读取此人的项目，所以停用或提升账号在下一次调用时生效。
+- **客户端注册开放但有界。** DCR 不需要凭证，所以 MCP 服务器按客户端 IP 限制 `POST /mcp/oauth/register`
+  （`LAUNCHPAD_MCP_DCR_RATE`，默认 `10/600`：每 10 分钟 10 次，滑动窗口；超出时返回 `429 too_many_requests` 和 `Retry-After`），
+  并限制已注册客户端的总数（`LAUNCHPAD_MCP_DCR_MAX_CLIENTS`，默认 5000）。达到上限时，先在一个事务里删除注册时间早于
+  `LAUNCHPAD_MCP_DCR_PRUNE_DAYS`（默认 30 天）且没有任何有效令牌、未使用的授权码或待完成登录引用的客户端；仍然已满时返回
+  `503 temporarily_unavailable`。只有直接对端是回环地址（本机 nginx）时，才把 `X-Forwarded-For` 的第一跳当作客户端 IP，
+  否则使用对端地址。`install.sh` 写入的 nginx location 设置 `X-Forwarded-For $remote_addr`（旧安装留下的块会补上这一行），
+  所以客户端无法自选计数键。在 CloudFront 之后，这个地址是边缘节点的地址，同一边缘节点后的调用方共用一个计数。
+  限流计数保存在进程内存中，服务器重启后清零。
 
 ## 审计
 
 | 位置 | 内容 | 来源 |
 |---|---|---|
-| `/var/lib/launchpad-mcp/audit.jsonl` | 每次工具调用一行 JSON（令牌 id 和类型、OAuth 客户端、控制台 uid 和用户名、工作区、项目、工具、脱敏后的参数、后端调用、结果、耗时），每个被拒绝的请求一行，每个登录或令牌事件一行：`oauth.client_registered`、`signin.completed`、`signin.refused`、`token.issued`、`token.refresh_reuse`、`token.revoked`、`pat.created`、`pat.revoked`。从不记录令牌或 code 的值 | `launchpad_mcp/audit.py`、`launchpad_mcp/oauth.py` |
+| `/var/lib/launchpad-mcp/audit.jsonl` | 每次工具调用一行 JSON（令牌 id 和类型、OAuth 客户端、控制台 uid 和用户名、工作区、项目、工具、脱敏后的参数、后端调用、结果、耗时），每个被拒绝的请求一行，每个登录或令牌事件一行：`oauth.client_registered`、`oauth.register_refused`（原因 `rate_limited` 或 `client_cap`，客户端 IP，`client_name` 截断为 64 个字符）、`oauth.clients_pruned`、`signin.completed`、`signin.refused`、`token.issued`、`token.refresh_reuse`、`token.revoked`、`pat.created`、`pat.revoked`。从不记录令牌或 code 的值 | `launchpad_mcp/audit.py`、`launchpad_mcp/oauth.py` |
 | 轮转 | 每周一次，保留 26 份，压缩（`deploy/launchpad-mcp.logrotate`） | |
 | 控制台审计日志 | `auth.mcp_authorize_issued`、`auth.mcp_authorize_refused`、`auth.mcp_exchange_ok`、`auth.mcp_exchange_refused`、`auth.mcp_privileged_refused`；工具调用造成的每个改动都记在本人账号名下 | 后端 `routers/auth.py` |
 
@@ -431,6 +441,6 @@ sudo journalctl -u launchpad-mcp --since "10 min ago" -q
 - `backend/tests/test_greenlight_isolation.py` 和 `test_webhook_safety.py::test_odd_numeric_hosts_are_judged_by_what_they_resolve_to`
   的一个用例只在 macOS 上失败（Linux 的 `/proc` 和 `getaddrinfo` 行为不同），在 `main` 上也一样。
 - 在不区分大小写的文件系统上，前端 `tsc` 会报告上游 `A2ADemo.tsx` / `a2aDemo.ts` 文件名大小写冲突。
-- DCR 是开放的（MCP 客户端无需凭证即可注册），所以 `oauth_clients` 随注册次数增长；`/mcp/oauth/register` 目前没有上限或限流。
+- DCR 限流计数保存在 MCP 服务器的进程内存中：按进程计算，重启后清零。
 - 回环地址的回调 URI 按精确值匹配，包括端口。
 - `install.sh` 和 `assertion-setup.sh` 把代码路径写死为 `/home/ubuntu/agentcore_launchpad`。

@@ -85,6 +85,7 @@ server {
     proxy_read_timeout 300s;
     proxy_set_header Host $host;
     proxy_set_header X-Forwarded-Proto https;
+    proxy_set_header X-Forwarded-For $remote_addr;
   }
   location /mcp {
     proxy_pass http://127.0.0.1:8100;
@@ -93,6 +94,7 @@ server {
     proxy_read_timeout 300s;
     proxy_set_header Host $host;
     proxy_set_header X-Forwarded-Proto https;
+    proxy_set_header X-Forwarded-For $remote_addr;
   }
   location ~ ^/(api|v1)/ {
     proxy_set_header X-Launchpad-Assertion "";
@@ -437,12 +439,25 @@ A PAT works on every entry. `admin` and `steward` accounts get a `403` page with
   signed by a key that exists only on the host.
 - **Live access.** The person's projects are read from `GET /api/me/access` on each tool
   call, so disabling or promoting an account takes effect on the next call.
+- **Client registration is open but bounded.** DCR needs no credentials, so the MCP server
+  limits `POST /mcp/oauth/register` per client IP (`LAUNCHPAD_MCP_DCR_RATE`, default
+  `10/600`: 10 per 10 minutes, sliding window; beyond it `429 too_many_requests` with
+  `Retry-After`) and caps registered clients (`LAUNCHPAD_MCP_DCR_MAX_CLIENTS`, default
+  5000). At the cap it first deletes, in one transaction, clients older than
+  `LAUNCHPAD_MCP_DCR_PRUNE_DAYS` (default 30) that no live token, unused authorization
+  code or pending sign-in refers to; if still full it answers `503
+  temporarily_unavailable`. The client IP is the first `X-Forwarded-For` hop only when
+  the immediate peer is loopback (nginx on the host), else the peer address. The nginx
+  locations `install.sh` writes set `X-Forwarded-For $remote_addr` (it adds the line to
+  blocks from an older install), so a client cannot choose its own key. Behind
+  CloudFront that address is the edge's, so callers behind one edge share a bucket. The
+  limit is kept in process memory and resets when the server restarts.
 
 ## Audit
 
 | Where | What | Source |
 |---|---|---|
-| `/var/lib/launchpad-mcp/audit.jsonl` | One JSON line per tool call (token id and kind, OAuth client, console uid and username, workspace, project, tool, redacted arguments, backend calls, outcome, duration), per refused request, and per sign-in or token event: `oauth.client_registered`, `signin.completed`, `signin.refused`, `token.issued`, `token.refresh_reuse`, `token.revoked`, `pat.created`, `pat.revoked`. Never a token or code value | `launchpad_mcp/audit.py`, `launchpad_mcp/oauth.py` |
+| `/var/lib/launchpad-mcp/audit.jsonl` | One JSON line per tool call (token id and kind, OAuth client, console uid and username, workspace, project, tool, redacted arguments, backend calls, outcome, duration), per refused request, and per sign-in or token event: `oauth.client_registered`, `oauth.register_refused` (reason `rate_limited` or `client_cap`, client IP, `client_name` cut to 64 characters), `oauth.clients_pruned`, `signin.completed`, `signin.refused`, `token.issued`, `token.refresh_reuse`, `token.revoked`, `pat.created`, `pat.revoked`. Never a token or code value | `launchpad_mcp/audit.py`, `launchpad_mcp/oauth.py` |
 | Rotation | weekly, 26 kept, compressed (`deploy/launchpad-mcp.logrotate`) | |
 | Console audit journal | `auth.mcp_authorize_issued`, `auth.mcp_authorize_refused`, `auth.mcp_exchange_ok`, `auth.mcp_exchange_refused`, `auth.mcp_privileged_refused`; every change a tool call makes is journaled under the person's own account | backend `routers/auth.py` |
 
@@ -486,8 +501,8 @@ sudo journalctl -u launchpad-mcp --since "10 min ago" -q
   case fail on macOS only (Linux `/proc` and `getaddrinfo` behaviour), on `main` as well.
 - Frontend `tsc` reports an upstream `A2ADemo.tsx` / `a2aDemo.ts` file-name case clash on
   case-insensitive file systems.
-- DCR is open (MCP clients register without credentials), so `oauth_clients` grows with
-  each registration; there is no cap or rate limit on `/mcp/oauth/register` yet.
+- The DCR rate limit lives in the MCP server's process memory: it is per process and
+  resets on restart.
 - Loopback redirect URIs are matched exactly, port included.
 - `install.sh` and `assertion-setup.sh` hard-code the checkout path
   `/home/ubuntu/agentcore_launchpad`.

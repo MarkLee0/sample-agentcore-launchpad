@@ -40,6 +40,12 @@ class Settings:
     auth_code_ttl_s: int = 60
     login_ttl_s: int = 600
     pat_max_days: int = PAT_MAX_DAYS_CAP
+    # Dynamic client registration (open by design): per-client-IP sliding window
+    # (count, seconds), cap on registered clients, and the age after which a client
+    # with no live token, code or pending sign-in may be pruned to make room.
+    dcr_rate: tuple[int, int] = (10, 600)
+    dcr_max_clients: int = 5000
+    dcr_prune_days: int = 30
 
 
 def is_loopback(host: str | None) -> bool:
@@ -64,6 +70,19 @@ def _positive(name: str, default: int) -> int:
     value = int(os.environ.get(name, str(default)))
     if value <= 0:
         raise RuntimeError(f"{name} must be positive")
+    return value
+
+
+def _rate(name: str, default: str) -> tuple[int, int]:
+    """``count/seconds``, both positive integers."""
+    raw = os.environ.get(name, default).strip()
+    count, _, seconds = raw.partition("/")
+    try:
+        value = (int(count), int(seconds))
+    except ValueError:
+        value = (0, 0)
+    if value[0] <= 0 or value[1] <= 0:
+        raise RuntimeError(f"{name} must be count/seconds with both positive: {raw!r}")
     return value
 
 
@@ -109,4 +128,7 @@ def load() -> Settings:
         auth_code_ttl_s=_positive("LAUNCHPAD_MCP_AUTH_CODE_TTL", 60),
         login_ttl_s=_positive("LAUNCHPAD_MCP_LOGIN_TTL", 600),
         pat_max_days=pat_days,
+        dcr_rate=_rate("LAUNCHPAD_MCP_DCR_RATE", "10/600"),
+        dcr_max_clients=_positive("LAUNCHPAD_MCP_DCR_MAX_CLIENTS", 5000),
+        dcr_prune_days=_positive("LAUNCHPAD_MCP_DCR_PRUNE_DAYS", 30),
     )

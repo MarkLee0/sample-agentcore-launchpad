@@ -86,15 +86,42 @@ log "nginx locations /mcp and /.well-known/oauth-"
 # https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/using-managed-origin-request-policies.html
 SITE=/etc/nginx/sites-available/launchpad
 # shellcheck disable=SC2016 # $host is nginx's variable, not the shell's
-PROXY='    proxy_pass http://127.0.0.1:8100;\n    proxy_http_version 1.1;\n    proxy_buffering off;\n    proxy_read_timeout 300s;\n    proxy_set_header Host $host;\n    proxy_set_header X-Forwarded-Proto https;'
-if ! grep -q 'location /mcp' "$SITE" || ! grep -q 'location /.well-known/oauth-' "$SITE"; then
-  cp -p "$SITE" "$SITE.bak-$(date -u +%Y%m%d%H%M%S)"
-  grep -q 'location /mcp' "$SITE" || \
-    sed -i "/client_max_body_size 64m;/a\\  location /mcp {\n$PROXY\n  }" "$SITE"
-  grep -q 'location /.well-known/oauth-' "$SITE" || \
-    sed -i "/client_max_body_size 64m;/a\\  location /.well-known/oauth- {\n$PROXY\n  }" "$SITE"
-  nginx -t && systemctl reload nginx
+# X-Forwarded-For = the address nginx saw (replaced, not appended): the MCP server keys
+# its registration rate limit (LAUNCHPAD_MCP_DCR_RATE) on it; without it every caller
+# would share the one bucket of nginx's own 127.0.0.1.
+PROXY='    proxy_pass http://127.0.0.1:8100;\n    proxy_http_version 1.1;\n    proxy_buffering off;\n    proxy_read_timeout 300s;\n    proxy_set_header Host $host;\n    proxy_set_header X-Forwarded-Proto https;\n    proxy_set_header X-Forwarded-For $remote_addr;'
+xff_set() {  # does the `location $1 {` block set X-Forwarded-For?
+  awk -v open="location $1 {" 'index($0, open) { b = 1 } b && /X-Forwarded-For/ { f = 1 }
+    b && /^[[:space:]]*}/ { b = 0 } END { exit !f }' "$SITE"
+}
+NEW_SITE="$(mktemp)"
+cp -p "$SITE" "$NEW_SITE"
+grep -q 'location /mcp' "$NEW_SITE" || \
+  sed -i "/client_max_body_size 64m;/a\\  location /mcp {\n$PROXY\n  }" "$NEW_SITE"
+grep -q 'location /.well-known/oauth-' "$NEW_SITE" || \
+  sed -i "/client_max_body_size 64m;/a\\  location /.well-known/oauth- {\n$PROXY\n  }" "$NEW_SITE"
+# a block from an older install: add the header after its X-Forwarded-Proto line
+for loc in /mcp /.well-known/oauth-; do
+  SITE="$NEW_SITE" xff_set "$loc" || sed -i "\\#location $loc {#,\\#^[[:space:]]*}#{
+/X-Forwarded-Proto https;/a\\    proxy_set_header X-Forwarded-For \$remote_addr;
+}" "$NEW_SITE"
+done
+if ! cmp -s "$NEW_SITE" "$SITE"; then
+  BAK="$SITE.bak-$(date -u +%Y%m%d%H%M%S)"
+  cp -p "$SITE" "$BAK"
+  cat "$NEW_SITE" >"$SITE"   # in place: keeps the file's owner and mode
+  if ! nginx -t; then
+    cat "$BAK" >"$SITE"; rm -f "$NEW_SITE"
+    echo "nginx -t failed; $SITE restored from $BAK" >&2; exit 65
+  fi
+  systemctl reload nginx
 fi
+rm -f "$NEW_SITE"
+for loc in /mcp /.well-known/oauth-; do
+  xff_set "$loc" || echo "warning: location $loc in $SITE sets no X-Forwarded-For; add" \
+    "proxy_set_header X-Forwarded-For \$remote_addr; or all callers share one" \
+    "registration rate-limit bucket" >&2
+done
 
 if grep -q '^LAUNCHPAD_MCP_ASSERTION_KEY_FILE=' "$ENV_FILE"; then
   # the backend already trusts the key: a rebuilt site file must not have lost the strip

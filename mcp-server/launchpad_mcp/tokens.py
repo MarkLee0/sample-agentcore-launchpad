@@ -132,6 +132,34 @@ class AuthStore:
         return Client(row[0], row[1], row[2], tuple(json.loads(row[3])),
                       tuple(json.loads(row[4])), row[5])
 
+    def count_clients(self) -> int:
+        with self._lock:
+            return self._db.execute("SELECT COUNT(*) FROM oauth_clients").fetchone()[0]
+
+    def prune_clients(self, created_before: float) -> int:
+        """Delete clients registered before ``created_before`` that no live token, unused
+        authorization code or pending sign-in refers to, in one transaction."""
+        now = time.time()
+        with self._lock:
+            self._db.execute("BEGIN IMMEDIATE")
+            try:
+                cur = self._db.execute(
+                    "DELETE FROM oauth_clients WHERE created_at < ? "
+                    "AND client_id NOT IN (SELECT client_id FROM tokens "
+                    "  WHERE client_id IS NOT NULL AND revoked_at IS NULL AND expires_at > ?) "
+                    "AND client_id NOT IN (SELECT client_id FROM oauth_codes "
+                    "  WHERE used = 0 AND expires_at > ?) "
+                    "AND client_id NOT IN (SELECT json_extract(data, '$.client_id') "
+                    "  FROM oauth_pending WHERE expires_at > ? "
+                    "  AND json_extract(data, '$.client_id') IS NOT NULL)",
+                    (created_before, now, now, now),
+                )
+                self._db.execute("COMMIT")
+            except BaseException:
+                self._db.execute("ROLLBACK")
+                raise
+        return cur.rowcount
+
     # ── pending sign-ins ────────────────────────────────────────────────────
     def add_pending(self, kind: str, browser: str, data: dict[str, Any], ttl: int) -> str:
         request_id = secrets.token_urlsafe(32)  # 43 chars of [A-Za-z0-9_-]
