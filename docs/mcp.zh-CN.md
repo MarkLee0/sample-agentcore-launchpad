@@ -56,7 +56,7 @@ flowchart LR
 - nginx 按前缀路由。`location /mcp` 和 `location /.well-known/oauth-` 转到 MCP 服务器；
   控制台的 `location ~ ^/(api|v1)/` 转到后端。这个正则 location 不匹配任何 MCP 前缀，所以 `/api/*` 不受影响。
 - MCP 服务器只通过本机回环地址访问后端（`LAUNCHPAD_MCP_BACKEND_URL`，默认 `http://127.0.0.1:8000`）。
-  它的 systemd 单元只允许 `localhost`，拒绝其他所有地址（`deploy/launchpad-mcp.service`），因此访问不到实例元数据端点。
+  它的 systemd 单元只允许 `localhost`，拒绝其他所有地址（`deploy/launchpad-mcp.service.in`），因此访问不到实例元数据端点。
 - MCP 服务器从不把客户端的请求头转发给后端：每个后端请求的请求头都由它自己构造
   （`launchpad_mcp/backend.py` 的 `request()`）。
 
@@ -179,10 +179,12 @@ sequenceDiagram
 
 前提：控制台以 prod 模式运行在 systemd 下、nginx 之后
 （[agent-runbook-prod.md §3](agent-runbook-prod.md#3-shape-b--systemd-reference-the-us-east-1-box)），
-代码位于 `/home/ubuntu/agentcore_launchpad`（两个脚本都使用这个路径），公开源站是 HTTPS。
+公开源站是 HTTPS。脚本使用自己所在的代码目录，路径不限（参考主机：`/home/ubuntu/agentcore_launchpad`）；
+可用 `sudo LAUNCHPAD_APP=<path> bash ...` 覆盖。脚本优先使用 `PATH` 中的 uv，其次 `/usr/local/bin/uv`，
+再次 `/home/ubuntu/.local/bin/uv`；都不存在时给出提示并停止。
 
 ```bash
-cd /home/ubuntu/agentcore_launchpad
+cd /home/ubuntu/agentcore_launchpad   # the reference host's checkout
 # 1. dependencies, system user, /etc/launchpad-mcp.env, systemd unit, nginx locations
 sudo bash mcp-server/deploy/install.sh https://<public-host> https://<public-host>
 # 2. signing key, nginx strip, backend trust; restarts the backend, then the MCP server
@@ -202,7 +204,7 @@ bash mcp-server/deploy/verify.sh https://<public-host>
 | `/etc/launchpad-mcp/assertion.key`（root:launchpad-mcp 0640） | `assertion-setup.sh` | Ed25519 私钥，在主机上生成，从不打印。kid 是公钥 sha256 的前 12 个十六进制字符 |
 | `/etc/launchpad-backend-mcp.env`（0600） | `assertion-setup.sh` | `LAUNCHPAD_MCP_ASSERTION_KEYS={"<kid>":"<public key>"}`、`LAUNCHPAD_MCP_ASSERTION_IDPS=[…]`、`LAUNCHPAD_MCP_AUTHORIZE_REDIRECT_URIS=["<public-url>/mcp/oauth/callback"]` |
 | `/etc/systemd/system/launchpad-backend.service.d/mcp-assertion.conf` | `assertion-setup.sh` | `EnvironmentFile=/etc/launchpad-backend-mcp.env`：与运维手册里 `public-base-url.conf`、`models.conf` 相同的 drop-in 做法 |
-| `/etc/systemd/system/launchpad-mcp.service`、`/etc/logrotate.d/launchpad-mcp` | `install.sh` | `mcp-server/deploy/` 中对应文件的副本 |
+| `/etc/systemd/system/launchpad-mcp.service`、`/etc/logrotate.d/launchpad-mcp` | `install.sh` | 每次运行时用代码路径渲染 `mcp-server/deploy/launchpad-mcp.service.in`；`deploy/launchpad-mcp.logrotate` 的副本 |
 | `/etc/nginx/sites-available/launchpad` | 两个脚本 | 两个 MCP location；每个 `/api` location 中清除请求头的那一行。每次改动前保留一份 `.bak-<UTC 时间戳>` |
 
 两个脚本都是幂等的：第二次运行不改变任何文件（在两次运行之间对站点文件和两个 env 文件做哈希比较，见 U4 交接报告）。
@@ -443,4 +445,3 @@ sudo journalctl -u launchpad-mcp --since "10 min ago" -q
 - 在不区分大小写的文件系统上，前端 `tsc` 会报告上游 `A2ADemo.tsx` / `a2aDemo.ts` 文件名大小写冲突。
 - DCR 限流计数保存在 MCP 服务器的进程内存中：按进程计算，重启后清零。
 - 回环地址的回调 URI 按精确值匹配，包括端口。
-- `install.sh` 和 `assertion-setup.sh` 把代码路径写死为 `/home/ubuntu/agentcore_launchpad`。

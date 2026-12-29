@@ -2,6 +2,8 @@
 # Install / upgrade the Launchpad MCP server on the Launchpad host (idempotent).
 # Run as root from the checkout:
 #   sudo bash mcp-server/deploy/install.sh <public-url> <console-url>
+# The checkout is the repo this script sits in (any path); `sudo LAUNCHPAD_APP=<path>`
+# overrides it. uv: the one on PATH, else /usr/local/bin/uv, else ~ubuntu/.local/bin/uv.
 #
 # <public-url> is the MCP server's own base URL (https://host, no path): the OAuth
 # issuer and the audience of every token. <console-url> is the console as a browser
@@ -22,20 +24,35 @@ set -Eeuo pipefail
 
 PUBLIC_URL="${1:?usage: install.sh <public-url> <console-url>}"
 CONSOLE_URL="${2:?usage: install.sh <public-url> <console-url>}"
-APP=/home/ubuntu/agentcore_launchpad
+# The checkout: the repo this script sits in, or LAUNCHPAD_APP
+# (`sudo LAUNCHPAD_APP=/path bash .../install.sh ...`: sudo drops other variables).
+APP="${LAUNCHPAD_APP:-$(cd "$(dirname "$0")/../.." && pwd)}"
 MCP_DIR=$APP/mcp-server
 ENV_FILE=/etc/launchpad-mcp.env
 STATE=/var/lib/launchpad-mcp
 UPATH=/usr/local/bin:/usr/bin:/usr/sbin:/bin:/sbin
 log() { echo "-- $*"; }
+find_uv() {  # the uv on PATH, else the two known installs; the backend unit names its own
+  local c
+  for c in "$(command -v uv || true)" /usr/local/bin/uv /home/ubuntu/.local/bin/uv; do
+    if [ -n "$c" ] && [ -x "$c" ]; then echo "$c"; return 0; fi
+  done
+  echo "uv not found (PATH, /usr/local/bin/uv, /home/ubuntu/.local/bin/uv): install uv," \
+    "or use the one the backend unit runs (systemctl show launchpad-backend -p ExecStart)" >&2
+  return 1
+}
 
 [ "$(id -u)" = 0 ] || { echo "run as root" >&2; exit 64; }
+# the path goes into a sed replacement and a systemd unit: no spaces, no | or quotes
+[[ "$APP" =~ ^/[A-Za-z0-9._/-]+$ ]] || { echo "checkout path not usable: $APP" >&2; exit 64; }
 [ -d "$MCP_DIR" ] || { echo "$MCP_DIR missing: pull the code first" >&2; exit 64; }
 [[ "$PUBLIC_URL" =~ ^https://[^/]+$ ]] || { echo "public-url must be https://host" >&2; exit 64; }
+UV="$(find_uv)" || exit 64
 
-log "dependencies (uv sync --frozen --no-dev, as ubuntu)"
+log "dependencies ($UV sync --frozen --no-dev in $MCP_DIR, as ubuntu)"
+# shellcheck disable=SC2016 # $1/$2 belong to the inner shell
 runuser -u ubuntu -- env HOME=/home/ubuntu PATH="$UPATH" \
-  bash -c "cd $MCP_DIR && uv sync --frozen --no-dev -q"
+  bash -c 'cd "$1" && "$2" sync --frozen --no-dev -q' _ "$MCP_DIR" "$UV"
 
 log "system user and directories"
 id launchpad-mcp >/dev/null 2>&1 || useradd --system --no-create-home --shell /usr/sbin/nologin launchpad-mcp
@@ -58,8 +75,12 @@ set_key LAUNCHPAD_MCP_PORT 8100
 sed -i -E '/^LAUNCHPAD_MCP_(TOKENS|SERVICE_USER|SERVICE_PASSWORD|TENANTS_FILE|DIRECTORY_FILE|IDP_ID|USER_HEADER|TENANT_HEADER|EMAIL_HEADER)=/d' "$ENV_FILE"
 chmod 0600 "$ENV_FILE"
 
-log "systemd units"
-install -m 0644 "$MCP_DIR/deploy/launchpad-mcp.service" /etc/systemd/system/launchpad-mcp.service
+log "systemd units (checkout $APP)"
+# rendered every run: a unit from an older install (or another checkout path) converges
+UNIT_TMP="$(mktemp)"
+sed "s|@APP@|$APP|g" "$MCP_DIR/deploy/launchpad-mcp.service.in" >"$UNIT_TMP"
+install -m 0644 "$UNIT_TMP" /etc/systemd/system/launchpad-mcp.service
+rm -f "$UNIT_TMP"
 install -m 0644 "$MCP_DIR/deploy/launchpad-mcp.logrotate" /etc/logrotate.d/launchpad-mcp
 for old in launchpad-mcp-sync.timer launchpad-mcp-sync.service; do
   if [ -f "/etc/systemd/system/$old" ]; then

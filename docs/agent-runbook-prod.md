@@ -55,8 +55,9 @@ Two units, `launchpad-backend` + `launchpad-frontend` (frontend `Requires=` the
 backend). Key facts an agent must know before touching them:
 
 - Backend unit: `User=ubuntu`, `WorkingDirectory=.../backend`,
-  `ExecStart=/home/ubuntu/.local/bin/uv run uvicorn app.main:app --host
-  127.0.0.1 --port 8000`, env carries `LAUNCHPAD_RUN_MODE=prod`,
+  `ExecStart=/usr/local/bin/uv run uvicorn app.main:app --host
+  127.0.0.1 --port 8000` (the uv path is the box's own: read it with
+  `systemctl show launchpad-backend -p ExecStart`), env carries `LAUNCHPAD_RUN_MODE=prod`,
   `LAUNCHPAD_AUTH_USERNAME/PASSWORD`, `LAUNCHPAD_AUTH_COOKIE_SECURE=true`, and
   a **region drop-in** overriding the unit's default region (us-east-1 there —
   check with `systemctl show launchpad-backend -p Environment`). Hardening:
@@ -177,8 +178,9 @@ systemctl cat launchpad-backend | grep -q launchpad-models.env || {
   sudo systemctl daemon-reload
 }
 cd /home/ubuntu/workspace/agentcore_launchpad/backend
-/home/ubuntu/.local/bin/uv run python ../scripts/switch_models.py --region us-east-1 --dry-run
-sudo /home/ubuntu/.local/bin/uv run --no-sync python ../scripts/switch_models.py --region us-east-1 --restart
+UV=/usr/local/bin/uv   # the uv the backend unit uses (systemctl show launchpad-backend -p ExecStart); /usr/local/bin/uv on the reference box
+$UV run python ../scripts/switch_models.py --region us-east-1 --dry-run
+sudo $UV run --no-sync python ../scripts/switch_models.py --region us-east-1 --restart
 sudo journalctl -u launchpad-backend --since "2 min ago" -q   # as after every restart
 ```
 
@@ -189,13 +191,14 @@ in their backend unit. A changed judge model changes evaluation scores.
 
 ```bash
 cd /home/ubuntu/workspace/agentcore_launchpad
-(cd backend && /home/ubuntu/.local/bin/uv run python scripts/ledger_backup.py); echo "backup exit=$?"   # ALWAYS first; stop unless 0
+UV=/usr/local/bin/uv   # the uv the backend unit uses (systemctl show launchpad-backend -p ExecStart); /usr/local/bin/uv on the reference box
+(cd backend && $UV run python scripts/ledger_backup.py); echo "backup exit=$?"   # ALWAYS first; stop unless 0
 git fetch origin main && git diff --name-only HEAD..origin/main        # scope the delta
 git merge --ff-only origin/main
 # only if the delta touched **/pyproject.toml or uv.lock:      cd backend && uv sync
 # only if the delta touched package*.json:                     cd frontend && npm ci
 # only if the delta touched frontend/:                         cd frontend && npm run build
-(cd backend && /home/ubuntu/.local/bin/uv run python scripts/inflight.py); echo "inflight exit=$?"
+(cd backend && $UV run python scripts/inflight.py); echo "inflight exit=$?"
 sudo systemctl restart launchpad-backend   # + launchpad-frontend if rebuilt
 ```
 
@@ -307,8 +310,9 @@ before the in-flight probe and rolls back on failure like any other pre-restart 
 - Non-interactive SSH lands in `$HOME`, not the repo — start every remote
   script with `cd .../agentcore_launchpad`; prefer `ssh host 'bash -s' <
   local_script.sh` over inline quoting.
-- `uv` is NOT on the non-interactive SSH PATH — use the absolute path
-  `/home/ubuntu/.local/bin/uv` in scripts.
+- Do not rely on `uv` being on the non-interactive SSH PATH — use the absolute path
+  of the uv the backend unit uses (`systemctl show launchpad-backend -p ExecStart`);
+  `/usr/local/bin/uv` on the reference box.
 - There may be no `aws` CLI on the box — use `uv run python -c` with boto3, or
   run read-only checks from another credentialed machine.
 - An ad-hoc `uv run` shell does **not** inherit the systemd env: it reads
@@ -446,13 +450,23 @@ The optional `launchpad-mcp` unit serves `/mcp*` and `/.well-known/oauth-*` on
   `public-base-url.conf` above. Keep it across updates.
 - nginx clears `X-Launchpad-Assertion` in every location that serves `/api`. Losing that
   line while the drop-in is loaded lets a client hand the backend its own assertion.
-- Both deploy scripts hard-code the checkout `/home/ubuntu/agentcore_launchpad`. On a
-  box whose checkout lives elsewhere (the update recipe above uses
-  `/home/ubuntu/workspace/agentcore_launchpad`), the scripts do not work unchanged.
+- The deploy scripts work on the checkout they sit in, at any path (the reference box:
+  `/home/ubuntu/agentcore_launchpad`); `sudo LAUNCHPAD_APP=<path> bash ...` overrides it.
+  `install.sh` renders `launchpad-mcp.service` from `deploy/launchpad-mcp.service.in`
+  with that path on every run, so a unit from an older install converges. They find uv
+  on `PATH`, else `/usr/local/bin/uv`, else `/home/ubuntu/.local/bin/uv`, and stop with
+  a message when none exists.
+- **While the MCP branch is deployed, do not use the console's online update (System
+  update).** `launchpad-updater.path` applies `data/updates/apply.request` with
+  `/usr/local/lib/launchpad/apply_update.sh` (copied there by
+  `backend/scripts/install_updater.sh`). Its rollback runs `git reset --hard <sha>` on
+  the checkout, which moves it away from this branch; its update refuses any target
+  that is not a descendant of the running commit (`update.not_fast_forward`), so a
+  release built from `main` does not apply. Update by hand as in "Update" below.
 
 ```bash
 # install (idempotent; public URL = console origin behind one nginx)
-cd /home/ubuntu/agentcore_launchpad
+cd /home/ubuntu/agentcore_launchpad   # the reference box's checkout
 sudo bash mcp-server/deploy/install.sh https://<public-host> https://<public-host>
 sudo bash mcp-server/deploy/assertion-setup.sh [<sso-provider-id> ...]   # restarts backend, then MCP
 bash mcp-server/deploy/verify.sh https://<public-host>                    # every line PASS

@@ -1,3 +1,5 @@
+# Template: deploy/install.sh renders it to /etc/systemd/system/launchpad-mcp.service,
+# with the checkout path put in below (default: the repo the script runs from).
 [Unit]
 Description=Launchpad Platform and Agent-DLC MCP server
 After=network-online.target launchpad-backend.service
@@ -7,7 +9,7 @@ Wants=launchpad-backend.service
 User=launchpad-mcp
 Group=launchpad-mcp
 EnvironmentFile=/etc/launchpad-mcp.env
-ExecStart=/home/ubuntu/agentcore_launchpad/mcp-server/.venv/bin/launchpad-mcp
+ExecStart=@APP@/mcp-server/.venv/bin/launchpad-mcp
 Restart=on-failure
 RestartSec=5
 
@@ -22,7 +24,7 @@ ProtectSystem=strict
 ProtectHome=read-only
 ReadWritePaths=/var/lib/launchpad-mcp
 # the ledger and the console's own secrets are none of its business
-InaccessiblePaths=-/home/ubuntu/agentcore_launchpad/data -/etc/launchpad-auth.env -/home/ubuntu/agentcore_launchpad/config
+InaccessiblePaths=-@APP@/data -/etc/launchpad-auth.env -@APP@/config
 ProtectKernelTunables=yes
 ProtectKernelModules=yes
 ProtectControlGroups=yes

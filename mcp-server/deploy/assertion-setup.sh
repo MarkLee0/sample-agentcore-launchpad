@@ -14,14 +14,26 @@
 #   then backend, then MCP restart. Local console accounts need no provider id.
 # There is no fallback mode: to take MCP offline, `systemctl disable --now launchpad-mcp`.
 set -Eeuo pipefail
-APP=/home/ubuntu/agentcore_launchpad
+# The checkout: the repo this script sits in, or LAUNCHPAD_APP (as for install.sh)
+APP="${LAUNCHPAD_APP:-$(cd "$(dirname "$0")/../.." && pwd)}"
 MCP_ENV=/etc/launchpad-mcp.env
 KEY=/etc/launchpad-mcp/assertion.key
 BE_ENV=/etc/launchpad-backend-mcp.env
 DROP=/etc/systemd/system/launchpad-backend.service.d/mcp-assertion.conf
 SITE=/etc/nginx/sites-available/launchpad
 log() { echo "-- $*"; }
+find_uv() {  # the uv on PATH, else the two known installs; the backend unit names its own
+  local c
+  for c in "$(command -v uv || true)" /usr/local/bin/uv /home/ubuntu/.local/bin/uv; do
+    if [ -n "$c" ] && [ -x "$c" ]; then echo "$c"; return 0; fi
+  done
+  echo "uv not found (PATH, /usr/local/bin/uv, /home/ubuntu/.local/bin/uv): install uv," \
+    "or use the one the backend unit runs (systemctl show launchpad-backend -p ExecStart)" >&2
+  return 1
+}
 [ "$(id -u)" = 0 ] || { echo "run as root" >&2; exit 64; }
+[ -f "$APP/backend/scripts/inflight.py" ] || { echo "$APP is not a Launchpad checkout" >&2; exit 64; }
+UV="$(find_uv)" || exit 64
 set_key() {
   if grep -q "^$1=" "$MCP_ENV"; then sed -i "s|^$1=.*|$1=$2|" "$MCP_ENV"; else echo "$1=$2" >>"$MCP_ENV"; fi
 }
@@ -83,8 +95,9 @@ printf '[Service]\nEnvironmentFile=%s\n' "$BE_ENV" >"$DROP"; chmod 0644 "$DROP"
 systemctl daemon-reload
 
 set +e
+# shellcheck disable=SC2016 # $1/$2 belong to the inner shell
 runuser -u ubuntu -- env HOME=/home/ubuntu PATH=/usr/local/bin:/usr/bin:/bin \
-  bash -c "cd $APP/backend && uv run --no-sync python scripts/inflight.py"
+  bash -c 'cd "$1" && "$2" run --no-sync python scripts/inflight.py' _ "$APP/backend" "$UV"
 RC=$?; set -e
 [ "$RC" = 3 ] && { echo "in-flight jobs: backend not restarted; re-run when they finish" >&2; exit 67; }
 systemctl restart launchpad-backend && wait_health http://127.0.0.1:8000/api/health

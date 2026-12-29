@@ -61,7 +61,7 @@ flowchart LR
   location matches neither MCP prefix, so `/api/*` is unchanged.
 - The MCP server reaches the backend on loopback only
   (`LAUNCHPAD_MCP_BACKEND_URL`, default `http://127.0.0.1:8000`). Its systemd unit allows
-  `localhost` and denies every other address (`deploy/launchpad-mcp.service`), so it
+  `localhost` and denies every other address (`deploy/launchpad-mcp.service.in`), so it
   cannot reach the instance metadata endpoint.
 - The MCP server never forwards a client's headers to the backend: it builds each
   backend request's headers itself (`launchpad_mcp/backend.py`, `request()`).
@@ -188,11 +188,13 @@ revokes its whole family (`mcp-server/README.md`, "Security model"). An `admin` 
 
 Prerequisites: the console runs in prod mode under systemd behind nginx
 ([agent-runbook-prod.md §3](agent-runbook-prod.md#3-shape-b--systemd-reference-the-us-east-1-box)),
-with the checkout at `/home/ubuntu/agentcore_launchpad` (the path both scripts use), and
-the public origin is HTTPS.
+and the public origin is HTTPS. The scripts work on the checkout they sit in, at any path
+(the reference host: `/home/ubuntu/agentcore_launchpad`); `sudo LAUNCHPAD_APP=<path> bash ...`
+overrides it. They run the uv on `PATH`, else `/usr/local/bin/uv`, else
+`/home/ubuntu/.local/bin/uv`, and stop with a message when none exists.
 
 ```bash
-cd /home/ubuntu/agentcore_launchpad
+cd /home/ubuntu/agentcore_launchpad   # the reference host's checkout
 # 1. dependencies, system user, /etc/launchpad-mcp.env, systemd unit, nginx locations
 sudo bash mcp-server/deploy/install.sh https://<public-host> https://<public-host>
 # 2. signing key, nginx strip, backend trust; restarts the backend, then the MCP server
@@ -213,7 +215,7 @@ What each script writes:
 | `/etc/launchpad-mcp/assertion.key` (root:launchpad-mcp 0640) | `assertion-setup.sh` | Ed25519 private key, generated on the host and never printed. The kid is the first 12 hex characters of the sha256 of the public key |
 | `/etc/launchpad-backend-mcp.env` (0600) | `assertion-setup.sh` | `LAUNCHPAD_MCP_ASSERTION_KEYS={"<kid>":"<public key>"}`, `LAUNCHPAD_MCP_ASSERTION_IDPS=[…]`, `LAUNCHPAD_MCP_AUTHORIZE_REDIRECT_URIS=["<public-url>/mcp/oauth/callback"]` |
 | `/etc/systemd/system/launchpad-backend.service.d/mcp-assertion.conf` | `assertion-setup.sh` | `EnvironmentFile=/etc/launchpad-backend-mcp.env`: the same drop-in pattern as the runbook's `public-base-url.conf` and `models.conf` |
-| `/etc/systemd/system/launchpad-mcp.service`, `/etc/logrotate.d/launchpad-mcp` | `install.sh` | Copies of `mcp-server/deploy/` |
+| `/etc/systemd/system/launchpad-mcp.service`, `/etc/logrotate.d/launchpad-mcp` | `install.sh` | Rendered from `mcp-server/deploy/launchpad-mcp.service.in` with the checkout path (every run) / a copy of `deploy/launchpad-mcp.logrotate` |
 | `/etc/nginx/sites-available/launchpad` | both | The two MCP locations; the strip line in every `/api` location. A `.bak-<UTC stamp>` copy is kept before each change |
 
 Both scripts are idempotent: a second run changes no file (checked by hashing the site
@@ -504,5 +506,3 @@ sudo journalctl -u launchpad-mcp --since "10 min ago" -q
 - The DCR rate limit lives in the MCP server's process memory: it is per process and
   resets on restart.
 - Loopback redirect URIs are matched exactly, port included.
-- `install.sh` and `assertion-setup.sh` hard-code the checkout path
-  `/home/ubuntu/agentcore_launchpad`.
