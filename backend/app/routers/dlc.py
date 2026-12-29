@@ -1803,7 +1803,7 @@ def audit_trail(
         "events": [
             {"id": r.id, "actor": r.actor, "actor_user_id": r.actor_user_id,
              "action": r.action, "target": r.target, "project_id": r.project_id,
-             "workspace_id": r.workspace_id,
+             "workspace_id": r.workspace_id, "via": r.via,
              "at": r.created_at.isoformat() if r.created_at else None}
             for r in rows
         ]

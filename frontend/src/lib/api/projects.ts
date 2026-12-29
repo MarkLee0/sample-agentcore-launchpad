@@ -459,6 +459,8 @@ export interface ProjectAuditEvent {
   /** null on a structure event that names the project in its target */
   project_id: string | null;
   workspace_id: string | null;
+  /** null for a browser session; `mcp tool:<tool> request:<id>` for a call through the MCP server */
+  via: string | null;
 }
 
 /** The filters of the view and the export (`from` / `to` ISO instants, `action` a prefix). */

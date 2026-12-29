@@ -543,6 +543,7 @@ def _migrate(bind) -> None:
     _migrate_actor_user_id_columns(bind)
     _migrate_isolation_columns(bind)
     _migrate_audit_outcome(bind)
+    _migrate_audit_via(bind)
     _migrate_department_settings(bind)
     _migrate_user_external_identity(bind)
     _migrate_sso_saml_scim_columns(bind)
@@ -611,6 +612,19 @@ def _migrate_audit_outcome(bind) -> None:
         with bind.begin() as conn:
             conn.execute(text("ALTER TABLE audit_events ADD COLUMN outcome "
                               "VARCHAR(16) DEFAULT 'success' NOT NULL"))
+
+
+def _migrate_audit_via(bind) -> None:
+    """`audit_events.via`: the channel a row's request came through when it is not the
+    browser (`mcp tool:<tool> request:<id>`). NULL on every existing row: nothing before
+    the column recorded the channel."""
+    from sqlalchemy import inspect, text
+
+    if "audit_events" not in inspect(bind).get_table_names():
+        return
+    if "via" not in {c["name"] for c in inspect(bind).get_columns("audit_events")}:
+        with bind.begin() as conn:
+            conn.execute(text("ALTER TABLE audit_events ADD COLUMN via VARCHAR(160)"))
 
 
 def _migrate_actor_user_id_columns(bind) -> None:

@@ -16,7 +16,7 @@ import { useFailure } from "../../failure";
 import { ago } from "../../format";
 import { useLoad } from "../../hooks";
 import { Btn, Chip, Empty, Notice, Panel, Skeleton } from "../../ui";
-import { AUDIT_RANGES, type AuditRange, auditFilter, outcomeSignal, rangeFrom } from "./auditModel";
+import { AUDIT_RANGES, type AuditRange, auditFilter, mcpTool, outcomeSignal, rangeFrom } from "./auditModel";
 import { Select } from "../../select";
 
 const PAGE = 50;
@@ -28,6 +28,20 @@ function save(blob: Blob, name: string) {
   link.download = name;
   link.click();
   URL.revokeObjectURL(url);
+}
+
+/** "via MCP" + the tool, beside the person, when the row's request came through the MCP server. */
+function ViaMcp({ via }: { via: string | null }) {
+  const { t } = useTranslation();
+  const tool = mcpTool(via);
+  if (tool === null) return null;
+  return (
+    <span title={via ?? undefined} data-testid="project-audit-via-mcp">
+      {" "}
+      <Chip s="info">{t("v3.projects.audit.viaMcp")}</Chip>
+      {tool && <small className="mono v3-prj-muted"> {tool}</small>}
+    </span>
+  );
 }
 
 /**
@@ -141,7 +155,10 @@ export function AuditTab({ project }: { project: ProjectDetail }) {
                     {e.at ? new Date(e.at).toLocaleString() : "—"}
                     <small className="v3-prj-muted"> · {ago(e.at)}</small>
                   </td>
-                  <td>{e.actor}</td>
+                  <td>
+                    {e.actor}
+                    <ViaMcp via={e.via} />
+                  </td>
                   <td className="mono">{e.action}</td>
                   <td className="mono v3-prj-muted" style={{ wordBreak: "break-all" }}>
                     {e.target || "—"}

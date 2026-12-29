@@ -32,7 +32,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from app.core.actor import set_current_actor
+from app.core.actor import mcp_via, set_current_actor, set_current_via
 from app.core.config import Settings, get_settings
 from app.core.db import DEFAULT_WORKSPACE_ID, SessionLocal
 from app.core.errors import AppError, envelope
@@ -373,7 +373,7 @@ def _assertion_identity(token: str, settings: Settings, db: Session | None) -> I
                 workspace_id=DEFAULT_WORKSPACE_ID, actor=user.username,
                 action="auth.mcp_privileged_refused", actor_user_id=user.id,
                 target=f"via:mcp tool:{claims.actor.get('tool', '-')}", project_id=None,
-                outcome=OUTCOME_REFUSED)
+                outcome=OUTCOME_REFUSED, via=mcp_via(claims.actor))
             return None
         granted = granted_permissions(user.permissions, user.role)
         return Identity(
@@ -444,6 +444,7 @@ async def auth_middleware(request: Request, call_next: Any) -> Any:
     """
     settings = get_settings()
     set_current_actor(None, None)
+    set_current_via(None)
     if request.method != "OPTIONS":
         path = request.url.path
         if _is_guarded_api_path(path):
@@ -466,6 +467,9 @@ async def auth_middleware(request: Request, call_next: Any) -> Any:
                 request.state.identity = identity
                 # the id recorded beside the username by audit / SoD writers
                 set_current_actor(identity.username, identity.user_id)
+                # and the channel: every journal row of an MCP tool call says so
+                if identity.via_mcp:
+                    set_current_via(mcp_via(identity.actor))
     return await call_next(request)
 
 

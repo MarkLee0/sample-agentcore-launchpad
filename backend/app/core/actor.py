@@ -11,18 +11,55 @@ and `user_id_for(actor)` answers only when the actor being recorded IS that call
 (the same username) — a worker thread, a system actor, or a name passed through from
 some other row gets None rather than the wrong person's id. The built-in admin has
 no `users` row, so its id is always None.
+
+The same middleware sets the request's channel (`set_current_via`): a request the
+companion MCP server signed carries `mcp tool:<tool> request:<request>`, and
+`record_audit_event` writes it beside the actor, so a journal row shows the person AND
+that the call came through the MCP. Reset at the start of every request.
 """
 
+import re
+from collections.abc import Mapping
 from contextvars import ContextVar
 
 _CURRENT_ACTOR: ContextVar[tuple[str, str | None] | None] = ContextVar(
     "launchpad_current_actor", default=None
 )
+# The channel the request came through when it is not the browser: the MCP server's
+# `mcp tool:<tool> request:<request>` marker (`mcp_via`), recorded on every journal row
+# written while handling it (`audit_events.via`). None for a browser session.
+_CURRENT_VIA: ContextVar[str | None] = ContextVar("launchpad_current_via", default=None)
+
+VIA_MAX = 160
+# one value of the marker: no space, so a value cannot forge a `request:` part
+_VIA_VALUE_UNSAFE = re.compile(r"[^A-Za-z0-9._:/-]")
 
 
 def set_current_actor(username: str | None, user_id: str | None) -> None:
     """Set for the rest of the current context (one request's task)."""
     _CURRENT_ACTOR.set((username, user_id) if username else None)
+
+
+def mcp_via(act: Mapping[str, str] | None) -> str:
+    """The journal marker of a request the MCP server signed, from its assertion's
+    `act` claim: `mcp tool:<tool> request:<request>`, each value cut to
+    `[A-Za-z0-9._:/-]` and the whole to VIA_MAX characters."""
+    act = act or {}
+
+    def value(key: str) -> str:
+        raw = act.get(key)
+        return _VIA_VALUE_UNSAFE.sub("_", raw)[:64] if isinstance(raw, str) and raw else "-"
+
+    return f"mcp tool:{value('tool')} request:{value('request')}"[:VIA_MAX]
+
+
+def set_current_via(via: str | None) -> None:
+    """Set for the rest of the current context (one request's task); None = browser."""
+    _CURRENT_VIA.set(via or None)
+
+
+def current_via() -> str | None:
+    return _CURRENT_VIA.get()
 
 
 def user_id_for(actor: str | None, explicit: str | None = None) -> str | None:

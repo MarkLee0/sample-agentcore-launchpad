@@ -16583,6 +16583,7 @@
         },
         "exportCsv": "Export CSV",
         "exportJsonl": "JSONL",
+        "viaMcp": "via MCP",
         "more": "Load more",
         "empty": "No audit events match these filters.",
         "hint": "What happened in {{project}} in every workspace it is bound to, plus changes to the project itself (members, roles, bindings). Refused requests are recorded too; an export is recorded as well."

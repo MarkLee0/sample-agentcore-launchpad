@@ -25,7 +25,7 @@ from typing import Any
 from sqlalchemy import and_, insert, or_, select
 from sqlalchemy.orm import Session
 
-from app.core.actor import user_id_for
+from app.core.actor import current_via, user_id_for
 from app.core.db import DEFAULT_WORKSPACE_ID, SessionLocal
 from app.core.errors import AppError
 from app.core.project_scope import current_project, project_context
@@ -107,6 +107,7 @@ def record_audit_event(
     actor_user_id: str | None = None,
     project_id: Any = _CURRENT,
     outcome: str = OUTCOME_SUCCESS,
+    via: Any = _CURRENT,
 ) -> None:
     """Append one journal row.
 
@@ -122,6 +123,10 @@ def record_audit_event(
     `outcome` (design §11.6): `success` — the action was let through (most rows are
     written at admission); `refused` — the platform turned the request away
     (`record_refusal`); `failed` — it ran and failed.
+
+    `via` is the channel when it is not the browser (`mcp tool:<tool> request:<id>`
+    for a call the MCP server signed); omitted, it is the current request's
+    (`app.core.actor.current_via`), so no caller passes it.
     """
     if outcome not in OUTCOMES:
         raise ValueError(f"not an audit outcome: {outcome!r}")
@@ -133,6 +138,7 @@ def record_audit_event(
         "action": action[:160],
         "target": target[:256],
         "outcome": outcome,
+        "via": (current_via() if via is _CURRENT else via) or None,
     }
     # a Core insert, not `db.add`: the flush-time stamping would file a NULL-project
     # row into the workspace's sole project, and NULL is the point here
@@ -307,7 +313,7 @@ def project_facets(db: Session, project_id: str, *, limit: int = 200) -> dict[st
 
 
 EVENT_FIELDS = ("id", "at", "actor", "actor_user_id", "action", "target", "outcome",
-                "project_id", "workspace_id")
+                "project_id", "workspace_id", "via")
 
 
 def event_dict(row: AuditEvent) -> dict[str, Any]:
@@ -315,5 +321,5 @@ def event_dict(row: AuditEvent) -> dict[str, Any]:
         "id": row.id, "at": _utc(row.created_at).isoformat() if row.created_at else None,
         "actor": row.actor, "actor_user_id": row.actor_user_id, "action": row.action,
         "target": row.target, "outcome": row.outcome or OUTCOME_SUCCESS,
-        "project_id": row.project_id, "workspace_id": row.workspace_id,
+        "project_id": row.project_id, "workspace_id": row.workspace_id, "via": row.via,
     }

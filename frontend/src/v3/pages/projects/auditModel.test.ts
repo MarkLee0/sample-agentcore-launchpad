@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { auditFilter, outcomeSignal, rangeFrom } from "./auditModel";
+import { auditFilter, mcpTool, outcomeSignal, rangeFrom } from "./auditModel";
 
 describe("audit tab helpers (§11.6)", () => {
   it("turns a range into the instant it starts", () => {
@@ -21,5 +21,13 @@ describe("audit tab helpers (§11.6)", () => {
     expect(outcomeSignal("success")).toBe("ok");
     expect(outcomeSignal("refused")).toBe("wait");
     expect(outcomeSignal("failed")).toBe("act");
+  });
+
+  it("names the MCP tool a row came through", () => {
+    expect(mcpTool("mcp tool:agents.list request:r-1")).toBe("agents.list");
+    expect(mcpTool("mcp tool:- request:-")).toBe("");
+    expect(mcpTool(null)).toBeNull();
+    expect(mcpTool("")).toBeNull();
+    expect(mcpTool("other tool:x")).toBeNull();
   });
 });

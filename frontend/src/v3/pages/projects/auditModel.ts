@@ -16,6 +16,16 @@ export function outcomeSignal(outcome: AuditOutcome): Signal {
   return outcome === "success" ? "ok" : outcome === "refused" ? "wait" : "act";
 }
 
+/**
+ * The MCP tool a row's request came through (`via` = `mcp tool:<tool> request:<id>`),
+ * "" when the tool is not named, null for a browser session (no `via`) or another channel.
+ */
+export function mcpTool(via: string | null | undefined): string | null {
+  if (!via || !via.startsWith("mcp ")) return null;
+  const tool = /(?:^| )tool:(\S+)/.exec(via)?.[1] ?? "";
+  return tool === "-" ? "" : tool;
+}
+
 /** The view's filter as the API takes it (empty fields dropped). */
 export function auditFilter(f: { actor: string; action: string; outcome: AuditOutcome | ""; from?: string }): ProjectAuditFilter {
   return {

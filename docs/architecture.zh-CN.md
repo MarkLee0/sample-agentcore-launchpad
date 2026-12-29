@@ -3014,7 +3014,7 @@ namespaces / search / 抽取任务返回 `memory.actor_not_found`，共享的 `d
 - **`/v1` API Key** 带 `api_keys.project_id`（回填为默认项目）。每次 `/v1` 调用都以 Key 的项目运行并忽略任何请求头，所以 `/v1/agents` 与调用只能看到该项目的 Agent。Key 的项目被归档或从 Key 的工作区解绑、或其创建者不再能进入该项目时，Key 失效（`401`，并被永久停用）；成员资格写入在同一事务里停用这些 Key（`api_keys.disable_offboarded_keys*`）。签发 Key 需要 `project.write`。
 - **分享、评审、标注与渠道链接**从目标对象取项目。`/share/*` 以链接的项目运行；目标移到其他项目或项目已归档的链接回答与已撤销令牌相同的 404，归档项目会撤销它的链接。
 - **可观测。** CloudWatch span 不带项目，所以 `observability.ProjectAgents` 是一个允许集合：一行的会话或 `service.name` 经台账解析到当前项目的 Agent 或平台预置时才保留。在绑定多个项目的工作区里，无法归属的行只对管理员显示；单项目工作区里这个过滤不起作用。仪表盘与意图缓存按项目区分。`/api/costs` 仍只限管理员、豁免项目，带 `?project=` 过滤。
-- **审计。** `audit_events` 增加 `project_id`（当前项目；工作区级动作为 NULL）与 `actor_user_id`。结构类事件（`project.*`、`project.members.*`、`group.*`、`department.*`、`admin.grant` / `.revoke`、`user.sessions.revoke`、`project.transfer`）是中枢全局的行。`GET /api/audit`（管理员）可按 `project` 与 `actor` 跨项目过滤。
+- **审计。** `audit_events` 增加 `project_id`（当前项目；工作区级动作为 NULL）与 `actor_user_id`。结构类事件（`project.*`、`project.members.*`、`group.*`、`department.*`、`admin.grant` / `.revoke`、`user.sessions.revoke`、`project.transfer`）是中枢全局的行。`GET /api/audit`（管理员）可按 `project` 与 `actor` 跨项目过滤。控制台处理伴随 MCP 服务器签名的请求时写下的行还带 `via` = `mcp tool:<tool> request:<id>`（由认证中间件按请求设置，`app/core/actor.py`）；浏览器会话写下的行不带。
 - **后台任务。** `jobs.project_id` 从 Agent 盖章；流水线、恢复与发布执行都在该项目内运行。调度器以 Agent 的项目执行每个漂移监测、告警与 MCP 健康检查，并跳过已归档项目。
 - **可见性。** 工作区的 `shared` / `isolated` 设置（见「成员资源可见性」）在项目过滤之内生效：按创建人的规则进一步收窄成员在自己项目里看到的内容。项目的 `settings.resource_visibility` 会被保存，负责人也可修改，但过滤仍读取工作区的设置（`visibility.Viewer.of_request`）。
 

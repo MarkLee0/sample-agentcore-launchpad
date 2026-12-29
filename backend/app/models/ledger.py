@@ -1091,6 +1091,10 @@ class AuditEvent(ProjectShared, Base):
     # success | refused | failed (design §11.6); rows before the column are success
     outcome: Mapped[str] = mapped_column(String(16), default="success",
                                          server_default="success")
+    # the channel when not the browser: `mcp tool:<tool> request:<id>` for a call the
+    # companion MCP server signed (`app.core.actor.mcp_via`); NULL for a browser
+    # session, a system actor and rows written before the column existed
+    via: Mapped[str | None] = mapped_column(String(160), default=None)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
 
 

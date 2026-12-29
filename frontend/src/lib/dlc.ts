@@ -967,6 +967,8 @@ export interface AuditEntry {
   action: string;
   target: string;
   at: string | null;
+  /** null for a browser session; `mcp tool:<tool> request:<id>` for a call through the MCP server */
+  via: string | null;
 }
 
 /* ── pure helpers shared by the workbenches ──────────────────────────────── */
